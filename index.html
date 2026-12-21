@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reunion OYNS — ตอบรับคำเชิญ</title>
+<title>Reunion OYNS — แบบสำรวจ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@400;600&family=Great+Vibes&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
@@ -137,6 +137,8 @@
   .choice input:checked + span { background: var(--paper); color: var(--deep); border-color: var(--paper); font-weight: 600; }
   .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
   #if-going[disabled] { display: none; }
+  .choices.stack { grid-template-columns: 1fr; }
+  .follow { margin-top: 0.6rem; }
 
   .deposit { background: var(--panel); border-radius: 6px; padding: 1.5rem; margin: 0.5rem 0 1.5rem; }
   .deposit h3 { font-family: var(--serif); font-size: 1.3rem; }
@@ -176,6 +178,43 @@
     .s2 { animation-delay: -0.6s; } .s3 { animation-delay: -1.2s; } .s4 { animation-delay: -1.8s; }
     @keyframes twinkle { 50% { opacity: 0.55; scale: 0.6; rotate: 45deg; } }
   }
+  /* the sea keeps sparkling below the poster: same 4-point sparks, scattered behind the content */
+  .deep { position: relative; isolation: isolate; overflow: hidden; }
+  .deep .snow { position: absolute; inset: 0; z-index: -1; opacity: .35; }
+  .deep-sparks { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .deep-sparks .spark { opacity: .75; }
+  /* soft light pooling around the jellyfish below, so the deep isn't flat */
+  .deep-glow { position: absolute; inset: 0; z-index: -3; pointer-events: none; background:
+      radial-gradient(30rem 22rem at 6% 62%, rgba(70,150,215,.16), transparent 70%),
+      radial-gradient(26rem 20rem at 96% 30%, rgba(70,150,215,.12), transparent 70%),
+      radial-gradient(40rem 18rem at 50% 100%, rgba(133,206,209,.18), transparent 75%); }
+  .deep-rays { position: absolute; inset: 0; z-index: -3; pointer-events: none; filter: blur(18px); opacity: .7;
+    background: linear-gradient(80deg, transparent 20%, rgba(175,225,255,.07) 28%, transparent 36%, transparent 58%,
+                rgba(175,225,255,.06) 66%, transparent 74%);
+    -webkit-mask-image: linear-gradient(0deg, #000, transparent 60%); mask-image: linear-gradient(0deg, #000, transparent 60%); }
+  .deep .jelly { --z: 10; }
+  .deep .jelly-c { left: -6%; top: 48%; width: min(30vw, 24rem); opacity: .4; rotate: 12deg; }
+  .deep .jelly-d { right: -4%; top: 8%; width: min(22vw, 17rem); opacity: .3; rotate: -14deg; }
+  .deep .jelly-e { right: 6%; bottom: 2%; width: min(18vw, 13rem); opacity: .45; rotate: 6deg; }
+  @media (max-width: 40rem) {
+    .deep .jelly-c { width: 58vw; left: -24%; opacity: .28; }
+    .deep .jelly-d { width: 44vw; right: -18%; opacity: .22; }
+    .deep .jelly-e { width: 40vw; right: -10%; opacity: .32; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .deep .jelly-c { animation: drift 11s ease-in-out -3s infinite, breathe 3.6s ease-in-out infinite; }
+    .deep .jelly-d { animation: drift 13s ease-in-out -7s infinite, breathe 4.1s ease-in-out -2s infinite; }
+    .deep .jelly-e { animation: drift 10s ease-in-out -1s infinite, breathe 3.3s ease-in-out -1s infinite; }
+  }
+  /* closing line: big, centred, glowing like the title */
+  footer.finale { max-width: none; text-align: center; padding: 2rem 1.25rem 7rem; }
+  .finale p { margin: 0; font-family: var(--serif); font-weight: 600; color: #fff; line-height: 1.2;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    text-shadow: 0 0 1px #fff, 0 0 14px rgba(220,242,255,.55), 0 0 40px rgba(120,190,255,.45); }
+  .finale small { display: block; margin-top: 1rem; color: var(--muted); font-size: 0.95rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .deep-sparks .spark { animation: twinkle 2.8s ease-in-out calc(var(--d) * -1s) infinite; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -200,15 +239,14 @@
           <div><dt>สถานที่</dt><dd id="f-place"></dd></div>
         </dl>
         <div class="stub">
-          <span class="price script" id="price"></span>
-          <small>บาท / คน</small>
+          <span class="price script" id="close-day"></span>
+          <small id="close-label"></small>
         </div>
       </div>
       <div>
         <div class="actions">
-          <a class="btn" href="#rsvp">ตอบรับคำเชิญ</a>
+          <a class="btn" href="#rsvp">ตอบแบบสำรวจ</a>
           <a class="link" id="gcal" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
-          <a class="link" id="map" target="_blank" rel="noopener">เปิดแผนที่</a>
         </div>
       </div>
     </div>
@@ -216,11 +254,19 @@
   </div>
 </header>
 
+<div class="deep">
+  <div class="deep-glow"></div><div class="deep-rays"></div>
+  <img class="jelly jelly-d" src="assets/jelly-left.png" alt="" width="548" height="738" loading="lazy">
+  <img class="jelly jelly-c" src="assets/jelly-right.png" alt="" width="632" height="462" loading="lazy">
+  <img class="jelly jelly-e" src="assets/jelly-left.png" alt="" width="548" height="738" loading="lazy">
+  <div class="snow"></div>
+  <div class="deep-sparks" aria-hidden="true"><b class="spark" style="--s:16px;--d:0;left:4%;top:6%"></b><b class="spark" style="--s:11px;--d:1.1;left:93%;top:11%"></b><b class="spark" style="--s:9px;--d:2;left:8%;top:22%"></b><b class="spark" style="--s:14px;--d:0.5;left:96%;top:30%"></b><b class="spark" style="--s:12px;--d:1.6;left:3%;top:41%"></b><b class="spark" style="--s:9px;--d:2.3;left:90%;top:48%"></b><b class="spark" style="--s:15px;--d:0.8;left:6%;top:60%"></b><b class="spark" style="--s:11px;--d:1.9;left:95%;top:67%"></b><b class="spark" style="--s:9px;--d:0.3;left:10%;top:78%"></b><b class="spark" style="--s:14px;--d:1.4;left:91%;top:86%"></b><b class="spark" style="--s:11px;--d:2.6;left:5%;top:94%"></b><b class="spark" style="--s:9px;--d:0.9;left:50%;top:99%"></b></div>
+
 <main>
   <section id="rsvp" aria-labelledby="rsvp-h">
     <form id="form" novalidate>
-      <h2 id="rsvp-h">ตอบรับคำเชิญ</h2>
-      <p class="sub">ตอบไว้ก่อน จะได้จองโต๊ะ เตรียมของกินของดื่มให้พอทุกคน</p>
+      <h2 id="rsvp-h">แบบสำรวจ</h2>
+      <p class="sub">วันและเวลาตายตัวแล้ว ส่วนสถานที่และรูปแบบงานจะสรุปจากคำตอบของทุกคน ใช้เวลาไม่ถึง 2 นาที</p>
 
       <div class="field">
         <label for="name">ชื่อเล่น หรือชื่อที่เพื่อนเรียก</label>
@@ -228,21 +274,23 @@
       </div>
 
       <fieldset class="field">
-        <legend>มางานไหม</legend>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="going" value="มา" required><span>ไปแน่นอน</span></label>
+        <legend>มาได้ไหม วันอาทิตย์ที่ 3 ม.ค. ตั้งแต่ 19:00 น.</legend>
+        <div class="choices stack">
+          <label class="choice"><input type="radio" name="going" value="มา" required><span>ไปได้แน่นอน</span></label>
+          <label class="choice"><input type="radio" name="going" value="มาช้า"><span>ไปได้ แต่ไปช้า</span></label>
           <label class="choice"><input type="radio" name="going" value="ไม่มา"><span>ไปไม่ได้</span></label>
         </div>
+        <input type="text" class="follow" id="late" name="late" placeholder="ประมาณกี่โมง เช่น 20:30" maxlength="40" hidden disabled>
       </fieldset>
 
       <fieldset id="if-going" disabled>
         <fieldset class="field">
-          <legend>มากี่คน</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="people" value="1" required><span>มาคนเดียว</span></label>
-            <label class="choice"><input type="radio" name="people" value="2"><span>มา +1</span></label>
+          <legend>อยากได้งานแบบไหน</legend>
+          <div class="choices stack">
+            <label class="choice"><input type="radio" name="format" value="กินข้าว" required><span>กินข้าว / ไปร้านอาหาร</span></label>
+            <label class="choice"><input type="radio" name="format" value="ปาร์ตี้"><span>ปาร์ตี้ / สังสรรค์</span></label>
+            <label class="choice"><input type="radio" name="format" value="แบบไหนก็ได้"><span>แบบไหนก็ได้</span></label>
           </div>
-          <p class="hint">พามาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</p>
         </fieldset>
 
         <fieldset class="field">
@@ -253,43 +301,60 @@
           </div>
         </fieldset>
 
+        <div class="field">
+          <label for="food">อาหารที่ทานไม่ได้ (ถ้ามี)</label>
+          <input type="text" id="food" name="food" placeholder="เช่น ไม่ทานหมู ไม่ทานเนื้อ มังสวิรัติ ฮาลาล แพ้อาหาร" maxlength="120">
+        </div>
+
         <fieldset class="field">
-          <legend>ร่วมแลกของขวัญไหม</legend>
+          <legend>พาใครมาด้วยไหม</legend>
           <div class="choices">
-            <label class="choice"><input type="radio" name="gift" value="แลก" required><span>แลก</span></label>
-            <label class="choice"><input type="radio" name="gift" value="ไม่แลก"><span>ไม่แลก</span></label>
+            <label class="choice"><input type="radio" name="plus" value="ไม่พา" required><span>มาคนเดียว</span></label>
+            <label class="choice"><input type="radio" name="plus" value="พา"><span>พา +1</span></label>
+          </div>
+          <input type="text" class="follow" id="plus-who" name="plusWho" placeholder="พาใครมา เช่น แฟน เพื่อนรุ่นเดียวกัน" maxlength="80" hidden disabled>
+          <p class="hint">พามาได้ 1 คน และ +1 จ่ายค่าใช้จ่ายเท่ากับทุกคน</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>อยากให้มีกิจกรรมอะไรบ้าง (เลือกได้หลายข้อ)</legend>
+          <div class="choices stack">
+            <label class="choice"><input type="checkbox" name="act" value="แลกของขวัญ"><span>แลกของขวัญ (ราคาไม่เกิน 100 บาท)</span></label>
+            <label class="choice"><input type="checkbox" name="act" value="อัปเดตชีวิต"><span>อัปเดตชีวิต ตอนนี้ใครทำอะไรอยู่</span></label>
+            <label class="choice"><input type="checkbox" name="act" value="เกม/ควิซ"><span>เกม / ควิซสมัยมัธยม</span></label>
+          </div>
+          <input type="text" class="follow" id="act-other" name="actOther" placeholder="อย่างอื่น เสนอมาได้เลย" maxlength="120">
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>อยากช่วยจัดงานไหม (ไม่บังคับ)</legend>
+          <div class="choices">
+            <label class="choice"><input type="checkbox" name="help" value="จองร้าน"><span>หาร้าน / จองร้าน</span></label>
+            <label class="choice"><input type="checkbox" name="help" value="เกม"><span>คิดเกม</span></label>
+            <label class="choice"><input type="checkbox" name="help" value="เก็บเงิน"><span>เก็บเงิน</span></label>
+            <label class="choice"><input type="checkbox" name="help" value="ถ่ายรูป"><span>ถ่ายรูป</span></label>
           </div>
         </fieldset>
 
-        <div class="deposit">
-          <h3>โอนค่ามัดจำ</h3>
-          <div class="deposit-grid">
-            <img class="qr" id="qr" alt="QR พร้อมเพย์สำหรับโอนค่ามัดจำ" width="160" height="160">
-            <div>
-              <div class="amount script" id="amount"></div>
-              <p class="bank" id="bank"></p>
-              <button type="button" class="link copy" id="copy">คัดลอกเลขบัญชี</button>
-            </div>
+        <fieldset class="field">
+          <legend>งบที่จ่ายได้ต่อคน</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="budget" value="<300" required><span>ไม่เกิน 300</span></label>
+            <label class="choice"><input type="radio" name="budget" value="300-500"><span>300–500</span></label>
+            <label class="choice"><input type="radio" name="budget" value="500-800"><span>500–800</span></label>
+            <label class="choice"><input type="radio" name="budget" value="800-1200"><span>800–1,200</span></label>
+            <label class="choice"><input type="radio" name="budget" value=">1200"><span>มากกว่า 1,200</span></label>
           </div>
-          <div class="field" style="margin:1.25rem 0 0">
-            <label for="slip">แนบสลิป (ถ้าโอนแล้ว)</label>
-            <input type="file" id="slip" name="slip" accept="image/*">
-            <p class="hint">รูปภาพไม่เกิน 5 MB ยังไม่โอนตอนนี้ก็ส่งคำตอบก่อนได้ แล้วส่งสลิปให้ผู้จัดทาง LINE ทีหลัง</p>
-          </div>
-        </div>
+          <p class="hint">หน่วยเป็นบาท ต้องโอนล่วงหน้า ยอดจริงจะแจ้งตอนเปิดลงทะเบียน</p>
+        </fieldset>
       </fieldset>
-
-      <div class="field">
-        <label for="note">ฝากบอกผู้จัด (ชื่อ +1 แพ้อาหาร ฯลฯ)</label>
-        <textarea id="note" name="note" maxlength="500"></textarea>
-      </div>
 
       <p class="error" id="error" role="alert" hidden></p>
       <button class="btn btn-full" id="submit">ส่งคำตอบ</button>
     </form>
 
     <div class="done" id="done" hidden tabindex="-1">
-      <p class="script" aria-hidden="true">see you</p>
+      <p class="script" aria-hidden="true">thank you</p>
       <h2>ได้รับคำตอบแล้ว</h2>
       <p class="sub" id="done-msg"></p>
       <a class="btn" id="gcal2" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
@@ -298,17 +363,18 @@
 
   <section aria-labelledby="detail-h">
     <h2 id="detail-h">รายละเอียดงาน</h2>
-    <p class="sub">อ่านก่อนมา จะได้ไม่พลาดอะไร</p>
+    <p class="sub">สิ่งที่ลงตัวแล้ว กับสิ่งที่รอผลแบบสำรวจ</p>
     <dl class="info">
-      <div><dt>ในงานมีอะไร</dt><dd>ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต</dd></div>
-      <div><dt>ค่าบัตร</dt><dd>500 บาทต่อคน โอนมัดจำคนละ 500 บาทตอนตอบรับ</dd></div>
-      <div><dt>ใครมาได้บ้าง</dt><dd>พา +1 มาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</dd></div>
-      <div><dt>สถานที่</dt><dd>House Lagom (Sukhumvit 20) · <a id="map2" target="_blank" rel="noopener">เปิดใน Google Maps</a></dd></div>
+      <div><dt>วันและเวลา</dt><dd>อาทิตย์ 3 มกราคม 2570 ตั้งแต่ 19:00 น. เป็นต้นไป</dd></div>
+      <div><dt>สถานที่และรูปแบบ</dt><dd>รอสรุปจ้า</dd></div>
+      <div><dt>ค่าใช้จ่าย</dt><dd>ขอสรุปแปปงับอ้วง</dd></div>
+      <div><dt>ใครมาได้บ้าง</dt><dd>พา +1 มาได้ 1 คน จ่ายเท่ากัน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</dd></div>
     </dl>
   </section>
 </main>
 
-<footer>#อยากเจอด้วยรัก</footer>
+<footer class="finale"><p>#อยากเจอด้วยรัก</p><small>Reunion OYNS · 3.1.2027</small></footer>
+</div>
 
 <script>
 // ===== แก้ข้อมูลงานที่นี่ที่เดียว =====
@@ -316,14 +382,9 @@ const CONFIG = {
   title: "Reunion OYNS",
   start: "2027-01-03T19:00",          // เวลาไทย
   end:   "2027-01-04T00:00",
-  place: "House Lagom (Sukhumvit 20)",
-  mapUrl: "https://maps.app.goo.gl/MznEBmaNXVPcFs7W6",
-  calendarNote: "ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต\n+1 ได้ 1 คน (YNS21-23, YNS Affiliate)",
-  ticket: 500,                        // ค่าบัตรต่อคน (โชว์บนตั๋ว)
-  deposit: 500,                       // มัดจำต่อคน — มา +1 จะคูณ 2 อัตโนมัติ
-  promptpay: "0812345678",            // TODO: เบอร์หรือเลขบัตรประชาชนของพร้อมเพย์จริง
-  bank: "กสิกรไทย 123-4-56789-0 (ชื่อบัญชี)", // TODO: บัญชีจริง
-  account: "1234567890",              // TODO: เลขที่ให้ปุ่ม "คัดลอก"
+  place: "รอสรุปจากแบบสำรวจ",
+  calendarNote: "สถานที่และรูปแบบงานจะประกาศหลังปิดแบบสำรวจ",
+  closeDate: "2026-12-25",            // วันปิดรับแบบสำรวจ (โชว์บนตั๋ว)
   scriptUrl: "https://script.google.com/macros/s/AKfycbxCVH0d9CWuJ9hpIeLXu4PLE8XRZ3bmCeQdcGuL4myHHrBmaaNUvX37zLFBWz7yztm18w/exec"                    // URL ของ Google Apps Script (ดู apps-script.gs)
 };
 // =====================================
@@ -341,14 +402,14 @@ const gcal = "https://calendar.google.com/calendar/render?" + new URLSearchParam
   details: CONFIG.calendarNote + "\n\nตอบรับ / รายละเอียด: " + location.href
 });
 
-document.title = CONFIG.title + " — ตอบรับคำเชิญ";
+document.title = CONFIG.title + " — แบบสำรวจ";
 $("f-date").textContent = start.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 $("f-time").textContent = `${t(start)} – ${t(end)} น.`;
 $("f-place").textContent = CONFIG.place;
-$("price").textContent = CONFIG.ticket.toLocaleString("th-TH");
+const close = new Date(CONFIG.closeDate + "T00:00");
+$("close-day").textContent = close.getDate();
+$("close-label").textContent = "ปิดรับคำตอบ " + close.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
 $("gcal").href = $("gcal2").href = gcal;
-$("map").href = $("map2").href = CONFIG.mapUrl;
-$("bank").textContent = CONFIG.bank;
 
 // jellyfish drift toward the pointer, the nearer one (bigger --z) moves more
 const hero = document.querySelector(".hero");
@@ -359,28 +420,19 @@ if (matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)").ma
   });
 }
 
-$("copy").onclick = async () => {
-  await navigator.clipboard.writeText(CONFIG.account);
-  $("copy").textContent = "คัดลอกแล้ว";
-};
-
 const form = $("form");
 // disabled fieldset = hidden + skipped by validation, so "ไม่มา" needs no extra answers
+const reveal = (el, on) => { el.hidden = el.disabled = !on; };
 const sync = () => {
-  $("if-going").disabled = form.going.value !== "มา";
-  const total = CONFIG.deposit * (form.people.value === "2" ? 2 : 1);
-  $("amount").textContent = total.toLocaleString("th-TH") + " บาท";
-  $("qr").src = `https://promptpay.io/${CONFIG.promptpay}/${total}.png`;
+  const g = form.going.value;
+  $("if-going").disabled = !(g === "มา" || g === "มาช้า");
+  reveal($("late"), g === "มาช้า");
+  reveal($("plus-who"), form.plus.value === "พา");
 };
 form.addEventListener("change", sync);
 window.addEventListener("pageshow", sync); // browser may restore answers on reload/back
 
-const readSlip = file => new Promise((ok, fail) => {
-  const r = new FileReader();
-  r.onload = () => ok({ name: file.name, type: file.type, data: r.result.split(",")[1] });
-  r.onerror = fail;
-  r.readAsDataURL(file);
-});
+const picked = n => [...form.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value).join(", ");
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -391,16 +443,11 @@ form.addEventListener("submit", async e => {
   if (!form.checkValidity()) {
     const bad = form.querySelector("input:invalid"); // not bare :invalid — fieldsets match it too
     const fs = bad.closest("fieldset.field");
-    showError(fs ? `ยังไม่ได้ตอบ: ${fs.querySelector("legend").textContent}` : "กรุณากรอกชื่อ");
+    showError("ยังไม่ได้ตอบ: " + (fs ? fs.querySelector("legend") : form.querySelector(`label[for=${bad.id}]`)).textContent);
     bad.focus();
     return;
   }
-  const file = $("slip").files[0];
-  const going = form.going.value === "มา";
-  if (going && file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
-    showError("สลิปต้องเป็นรูปภาพ ขนาดไม่เกิน 5 MB");
-    return;
-  }
+  const going = form.going.value !== "ไม่มา";
 
   const btn = $("submit");
   btn.disabled = true;
@@ -408,11 +455,15 @@ form.addEventListener("submit", async e => {
   const payload = {
     name: $("name").value.trim(),   // not form.name: that's the form's own attribute
     going: form.going.value,
-    people: going ? form.people.value : "",
+    late: form.going.value === "มาช้า" ? $("late").value.trim() : "",
+    format: going ? form.format.value : "",
     drink: going ? form.drink.value : "",
-    gift: going ? form.gift.value : "",
-    note: form.note.value.trim(),
-    slip: going && file ? await readSlip(file) : null
+    food: going ? $("food").value.trim() : "",
+    plus: going ? form.plus.value : "",
+    plusWho: going && form.plus.value === "พา" ? $("plus-who").value.trim() : "",
+    activities: going ? [picked("act"), $("act-other").value.trim()].filter(Boolean).join(", ") : "",
+    help: going ? picked("help") : "",
+    budget: going ? form.budget.value : ""
   };
 
   try {
@@ -431,7 +482,7 @@ form.addEventListener("submit", async e => {
 
   form.hidden = true;
   $("done-msg").textContent = going
-    ? `เจอกัน ${$("f-date").textContent} อย่าลืมเพิ่มลงปฏิทินนะ`
+    ? "สรุปแล้วจะแจ้งอีกที ระหว่างนี้เพิ่มวันลงปฏิทินไว้ก่อนเลย"
     : "เสียดายจัง ไว้เจอกันงานหน้านะ";
   $("gcal2").hidden = !going;
   $("done").hidden = false;
