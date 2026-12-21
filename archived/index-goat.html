@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ปาร์ตี้ปีใหม่แก๊งแพะ — ตอบรับคำเชิญ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aqua: #85CED1;
+    --aqua-deep: #4FA9AD;
+    --aqua-mist: #E6F5F5;
+    --ink: #123E42;
+    --ink-soft: #3D6468;
+    --bell: #F2B544;
+    --white: #FFFFFF;
+    --error: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 400 1.0625rem/1.7 "Anuphan", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--white);
+  }
+  h1, h2, h3 { font-family: "Mitr", sans-serif; font-weight: 600; line-height: 1.25; margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* ---------- hero ---------- */
+  .hero { background: var(--aqua); position: relative; padding: clamp(2rem, 5vw, 4rem) 1.25rem 6.5rem; overflow: hidden; }
+  .hero-inner { max-width: 72rem; margin: 0 auto; }
+  /* the wordmark: the goat sits in the title like a letter */
+  .hero h1 { font-size: clamp(4.25rem, 19vw, 13.5rem); line-height: 0.86; letter-spacing: -0.035em; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+  .hero h1 .line { display: block; }
+  .goat-mark { height: 1.05em; width: auto; aspect-ratio: 200 / 210; vertical-align: -0.17em; margin-left: 0.04em; transform-origin: 50% 90%; }
+  .hero-body { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 56rem) { .hero-body { grid-template-columns: 1fr minmax(0, 30rem); } }
+  .hero .lead { font-size: 1.25rem; margin: 0 0 0.5rem; max-width: 30ch; }
+  .tags { margin: 0 0 1.75rem; color: var(--ink-soft); }
+  .splash { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 4.5rem; display: block; }
+
+  /* event facts as an admission ticket; the stub carries the price */
+  .ticket { display: grid; grid-template-columns: 1fr auto; background: var(--white); border: 2px solid var(--ink); border-radius: 1rem; overflow: hidden; }
+  .facts { margin: 0; padding: 1.25rem; display: grid; gap: 0.75rem; }
+  .facts div { display: grid; gap: 0.1rem; }
+  @media (min-width: 30rem) { .facts div { grid-template-columns: 4.5rem 1fr; gap: 0.75rem; } }
+  .facts dt { color: var(--ink-soft); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .stub { position: relative; border-left: 2px dashed var(--ink); padding: 1.25rem 1.1rem; display: grid; align-content: center; justify-items: center; text-align: center; }
+  .stub::before, .stub::after {
+    content: ""; position: absolute; left: calc(-0.75rem - 1px); width: 1.5rem; height: 1.5rem;
+    border-radius: 50%; background: var(--aqua); border: 2px solid var(--ink);
+  }
+  .stub::before { top: -0.85rem; }
+  .stub::after { bottom: -0.85rem; }
+  .price { font: 600 2.6rem/1 "Mitr", sans-serif; letter-spacing: -0.02em; }
+  .stub small { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.4; margin-top: 0.35rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font: 500 1rem/1 "Anuphan", sans-serif; color: var(--ink);
+    padding: 0.9rem 1.4rem; border-radius: 999px; border: 2px solid var(--ink);
+    background: transparent; text-decoration: none; cursor: pointer;
+  }
+  .btn-bell { background: var(--bell); }
+  .btn-ink { background: var(--ink); color: var(--white); width: 100%; justify-content: center; font-size: 1.1rem; padding: 1.1rem; }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* ---------- sections ---------- */
+  main { max-width: 38rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  section { padding: 2.5rem 0; }
+  section + section { border-top: 2px dashed var(--aqua); }
+  h2 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+  .sub { color: var(--ink-soft); margin: 0 0 1.75rem; }
+
+  /* ---------- form ---------- */
+  .field { margin-bottom: 1.5rem; }
+  .field > label, legend { display: block; font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: var(--ink);
+    padding: 0.8rem 1rem; border: 2px solid var(--aqua-deep); border-radius: 0.75rem; background: var(--white);
+  }
+  textarea { min-height: 5.5rem; resize: vertical; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .choice span {
+    display: block; text-align: center; padding: 0.85rem 0.5rem;
+    border: 2px solid var(--aqua-deep); border-radius: 0.75rem; cursor: pointer; background: var(--white);
+  }
+  .choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #if-going[disabled] { display: none; }
+
+  .deposit { background: var(--aqua-mist); border-radius: 1.25rem; padding: 1.5rem; margin: 0.5rem 0 1.5rem; }
+  .deposit h3 { font-size: 1.25rem; }
+  .deposit-grid { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  @media (min-width: 34rem) { .deposit-grid { grid-template-columns: 10rem 1fr; align-items: start; } }
+  .qr { width: 10rem; height: 10rem; background: var(--white); border-radius: 0.75rem; padding: 0.5rem; display: block; }
+  .amount { font-family: "Mitr", sans-serif; font-size: 2rem; line-height: 1.1; }
+  .bank { margin: 0.5rem 0 0.75rem; }
+  .copy { font-size: 0.9rem; padding: 0.55rem 1rem; }
+  input[type=file] { font: inherit; max-width: 100%; }
+  .hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+  .error { color: var(--error); font-weight: 600; margin: 0 0 1rem; }
+
+  .done { text-align: center; padding: 1rem 0; }
+  .done .goat { width: 9rem; height: auto; aspect-ratio: 200 / 210; transform-origin: 50% 90%; }
+  .done h2 { margin: 0.5rem 0; }
+
+  /* ---------- details ---------- */
+  .info { display: grid; gap: 1.25rem; margin: 0; }
+  .info dt { font-weight: 600; }
+  .info dd { margin: 0; color: var(--ink-soft); }
+  footer { text-align: center; color: var(--ink-soft); padding: 0 1.25rem 3rem; font-size: 0.95rem; }
+
+  /* one load sequence: title rises, goat pops into the wordmark, ticket follows */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 .line, .hero-body { animation: rise 0.9s cubic-bezier(.2,.8,.2,1) both; }
+    .hero h1 .line + .line { animation-delay: 0.12s; }
+    .hero-body { animation-delay: 0.5s; }
+    .goat-mark { animation: pop 0.7s cubic-bezier(.3,1.7,.5,1) 0.6s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(32px); } }
+    @keyframes pop { from { transform: scale(0) rotate(-25deg); } }
+    .hop { animation: hop 0.9s cubic-bezier(.3,1.6,.5,1) 2; }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      40% { transform: translateY(-22px) rotate(-6deg); }
+      70% { transform: translateY(0) rotate(3deg); }
+    }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>
+      <span class="line">Reunion</span>
+      <!-- the goat: sideways rectangular pupils like real goats; they follow the pointer -->
+      <span class="line">OYNS<svg class="goat-mark" id="hero-goat" viewBox="0 0 200 210" aria-hidden="true"><g id="goat-art">
+    <g stroke="#123E42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M78 54 C70 26 50 14 38 22 C55 25 65 40 69 60 Z" fill="#D9B68C"/>
+      <path d="M122 54 C130 26 150 14 162 22 C145 25 135 40 131 60 Z" fill="#D9B68C"/>
+      <ellipse cx="44" cy="86" rx="28" ry="11" transform="rotate(18 44 86)" fill="#fff"/>
+      <ellipse cx="156" cy="86" rx="28" ry="11" transform="rotate(-18 156 86)" fill="#fff"/>
+      <path d="M86 160 C88 186 96 200 100 204 C104 200 112 186 114 160 Z" fill="#fff"/>
+      <path d="M100 46 C140 46 152 80 146 110 C142 136 128 172 100 174 C72 172 58 136 54 110 C48 80 60 46 100 46 Z" fill="#fff"/>
+      <path d="M84 50 C86 38 96 36 100 44 C104 34 116 38 116 50" fill="#fff"/>
+      <circle cx="80" cy="98" r="11" fill="#F2B544"/>
+      <circle cx="120" cy="98" r="11" fill="#F2B544"/>
+      <ellipse cx="100" cy="146" rx="25" ry="19" fill="#FCE4DE"/>
+      <path d="M91 156 Q100 163 109 156" fill="none"/>
+    </g>
+    <ellipse cx="44" cy="86" rx="16" ry="5" transform="rotate(18 44 86)" fill="#F6B8B0"/>
+    <ellipse cx="156" cy="86" rx="16" ry="5" transform="rotate(-18 156 86)" fill="#F6B8B0"/>
+    <g id="pupils">
+      <rect x="73" y="96" width="14" height="4.5" rx="2.2" fill="#123E42"/>
+      <rect x="113" y="96" width="14" height="4.5" rx="2.2" fill="#123E42"/>
+    </g>
+    <ellipse cx="92" cy="143" rx="3" ry="4" fill="#123E42"/>
+    <ellipse cx="108" cy="143" rx="3" ry="4" fill="#123E42"/>
+    <circle cx="66" cy="124" r="8" fill="#F6B8B0" opacity=".55"/>
+    <circle cx="134" cy="124" r="8" fill="#F6B8B0" opacity=".55"/>
+</g></svg></span>
+    </h1>
+    <div class="hero-body">
+      <div>
+        <p class="lead">ไม่เจอกันแรมปี ขอคนดีจงกลับมาพบกัน กินข้าวมื้อนี้ ไม่มีกลับไปทำแน่นอน</p>
+        <p class="tags">#ปานะคุณภาพ #มื้อดึกไม่มีศีล 8 #อยากเจอด้วยรัก</p>
+        <div class="actions">
+          <a class="btn btn-bell" id="gcal" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
+          <a class="btn" id="map" target="_blank" rel="noopener">เปิดแผนที่</a>
+        </div>
+      </div>
+      <div class="ticket">
+        <dl class="facts">
+          <div><dt>วันที่</dt><dd id="f-date"></dd></div>
+          <div><dt>เวลา</dt><dd id="f-time"></dd></div>
+          <div><dt>สถานที่</dt><dd id="f-place"></dd></div>
+        </dl>
+        <div class="stub">
+          <span class="price" id="price"></span>
+          <small>บาท / คน<br>โอนมัดจำ<br>ตอนตอบรับ</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="splash" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 C180 80 360 0 540 30 C720 60 900 10 1080 35 C1260 60 1350 30 1440 40 L1440 80 L0 80 Z" fill="#fff"/>
+  </svg>
+</header>
+
+<main>
+  <section id="rsvp" aria-labelledby="rsvp-h">
+    <form id="form" novalidate>
+      <h2 id="rsvp-h">ตอบรับคำเชิญ</h2>
+      <p class="sub">ตอบไว้ก่อน จะได้จองโต๊ะ เตรียมของกินของดื่มให้พอทุกคน</p>
+
+      <div class="field">
+        <label for="name">ชื่อเล่น หรือชื่อที่เพื่อนเรียก</label>
+        <input type="text" id="name" name="name" required autocomplete="nickname" maxlength="60">
+      </div>
+
+      <fieldset class="field">
+        <legend>มางานไหม</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="going" value="มา" required><span>ไปแน่นอน</span></label>
+          <label class="choice"><input type="radio" name="going" value="ไม่มา"><span>ไปไม่ได้</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset id="if-going" disabled>
+        <fieldset class="field">
+          <legend>มากี่คน</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="people" value="1" required><span>มาคนเดียว</span></label>
+            <label class="choice"><input type="radio" name="people" value="2"><span>มา +1</span></label>
+          </div>
+          <p class="hint">พามาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>ดื่มแอลกอฮอล์ไหม</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="drink" value="ดื่ม" required><span>ดื่ม</span></label>
+            <label class="choice"><input type="radio" name="drink" value="ไม่ดื่ม"><span>ไม่ดื่ม</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>ร่วมแลกของขวัญไหม</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="gift" value="แลก" required><span>แลก</span></label>
+            <label class="choice"><input type="radio" name="gift" value="ไม่แลก"><span>ไม่แลก</span></label>
+          </div>        </fieldset>
+
+        <div class="deposit">
+          <h3>โอนค่ามัดจำ</h3>
+          <div class="deposit-grid">
+            <img class="qr" id="qr" alt="QR พร้อมเพย์สำหรับโอนค่ามัดจำ" width="160" height="160">
+            <div>
+              <div class="amount" id="amount"></div>
+              <p class="bank" id="bank"></p>
+              <button type="button" class="btn copy" id="copy">คัดลอกเลขบัญชี</button>
+            </div>
+          </div>
+          <div class="field" style="margin:1.25rem 0 0">
+            <label for="slip">แนบสลิป (ถ้าโอนแล้ว)</label>
+            <input type="file" id="slip" name="slip" accept="image/*">
+            <p class="hint">รูปภาพไม่เกิน 5 MB ยังไม่โอนตอนนี้ก็ส่งคำตอบก่อนได้ แล้วส่งสลิปให้ผู้จัดทาง LINE ทีหลัง</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">ฝากบอกผู้จัด (ชื่อ +1 แพ้อาหาร ฯลฯ)</label>
+        <textarea id="note" name="note" maxlength="500"></textarea>
+      </div>
+
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn btn-ink" id="submit">ส่งคำตอบ</button>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <svg class="goat" viewBox="0 0 200 210" role="img" aria-label="แพะดีใจ"><use href="#goat-art"/></svg>
+      <h2>แบ๊ะ! ได้รับคำตอบแล้ว</h2>
+      <p class="sub" id="done-msg"></p>
+      <a class="btn btn-bell" id="gcal2" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="detail-h">
+    <h2 id="detail-h">รายละเอียดงาน</h2>
+    <p class="sub">อ่านก่อนมา จะได้ไม่พลาดอะไร</p>
+
+    <dl class="info">
+      <div><dt>ในงานมีอะไร</dt><dd>ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต</dd></div>
+      <div><dt>ค่าบัตร</dt><dd>500 บาทต่อคน โอนมัดจำคนละ 500 บาทตอนตอบรับ</dd></div>
+      <div><dt>ใครมาได้บ้าง</dt><dd>พา +1 มาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</dd></div>
+      <div><dt>สถานที่</dt><dd>House Lagom (Sukhumvit 20) · <a id="map2" target="_blank" rel="noopener">เปิดใน Google Maps</a></dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>#อยากเจอด้วยรัก</footer>
+
+<script>
+// ===== แก้ข้อมูลงานที่นี่ที่เดียว =====
+const CONFIG = {
+  title: "Reunion OYNS",
+  start: "2027-01-03T19:00",          // เวลาไทย
+  end:   "2027-01-04T00:00",
+  place: "House Lagom (Sukhumvit 20)",
+  mapUrl: "https://maps.app.goo.gl/MznEBmaNXVPcFs7W6",
+  calendarNote: "ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต\n+1 ได้ 1 คน (YNS21-23, YNS Affiliate)",
+  ticket: 500,                        // ค่าบัตรต่อคน (โชว์บนตั๋ว)
+  deposit: 500,                       // มัดจำต่อคน — มา +1 จะคูณ 2 อัตโนมัติ
+  promptpay: "0812345678",            // TODO: เบอร์หรือเลขบัตรประชาชนของพร้อมเพย์จริง
+  bank: "กสิกรไทย 123-4-56789-0 (ชื่อบัญชี)", // TODO: บัญชีจริง
+  account: "1234567890",              // TODO: เลขที่ให้ปุ่ม "คัดลอก"
+  scriptUrl: ""                       // URL ของ Google Apps Script (ดู apps-script.gs)
+};
+// =====================================
+
+const $ = id => document.getElementById(id);
+const start = new Date(CONFIG.start), end = new Date(CONFIG.end);
+const t = d => d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+const gcalDate = s => s.replace(/[-:]/g, "") + "00";
+const gcal = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+  action: "TEMPLATE",
+  text: CONFIG.title,
+  dates: gcalDate(CONFIG.start) + "/" + gcalDate(CONFIG.end),
+  ctz: "Asia/Bangkok",
+  location: CONFIG.place,
+  details: CONFIG.calendarNote + "\n\nตอบรับ / รายละเอียด: " + location.href
+});
+
+document.title = CONFIG.title + " — ตอบรับคำเชิญ";
+$("price").textContent = CONFIG.ticket.toLocaleString("th-TH");
+
+// goat's eyes follow the pointer (also mirrors into the thank-you goat via <use>)
+const goat = $("hero-goat"), pupils = $("pupils");
+addEventListener("pointermove", e => {
+  const r = goat.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.47);
+  const d = Math.hypot(dx, dy) || 1;
+  pupils.setAttribute("transform", `translate(${(dx / d * 4).toFixed(1)} ${(dy / d * 3).toFixed(1)})`);
+});
+$("f-date").textContent = start.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+$("f-time").textContent = `${t(start)} – ${t(end)} น.`;
+$("f-place").textContent = CONFIG.place;
+$("gcal").href = $("gcal2").href = gcal;
+$("map").href = $("map2").href = CONFIG.mapUrl;
+$("bank").textContent = CONFIG.bank;
+
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText(CONFIG.account);
+  $("copy").textContent = "คัดลอกแล้ว";
+};
+
+const form = $("form");
+// disabled fieldset = hidden + skipped by validation, so "ไม่มา" needs no extra answers
+const sync = () => {
+  $("if-going").disabled = form.going.value !== "มา";
+  const total = CONFIG.deposit * (form.people.value === "2" ? 2 : 1);
+  $("amount").textContent = total.toLocaleString("th-TH") + " บาท";
+  $("qr").src = `https://promptpay.io/${CONFIG.promptpay}/${total}.png`;
+};
+form.addEventListener("change", sync);
+window.addEventListener("pageshow", sync); // browser may restore answers on reload/back
+
+const readSlip = file => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok({ name: file.name, type: file.type, data: r.result.split(",")[1] });
+  r.onerror = fail;
+  r.readAsDataURL(file);
+});
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("error");
+  err.hidden = true;
+  const showError = msg => { err.textContent = msg; err.hidden = false; };
+
+  if (!form.checkValidity()) {
+    const bad = form.querySelector("input:invalid"); // not bare :invalid — fieldsets match it too
+    const fs = bad.closest("fieldset.field");
+    showError(fs ? `ยังไม่ได้ตอบ: ${fs.querySelector("legend").textContent}` : "กรุณากรอกชื่อ");
+    bad.focus();
+    return;
+  }
+  const file = $("slip").files[0];
+  const going = form.going.value === "มา";
+  if (going && file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+    showError("สลิปต้องเป็นรูปภาพ ขนาดไม่เกิน 5 MB");
+    return;
+  }
+
+  const btn = $("submit");
+  btn.disabled = true;
+  btn.textContent = "กำลังส่ง…";
+  const payload = {
+    name: $("name").value.trim(),   // not form.name: that's the form's own attribute
+    going: form.going.value,
+    people: going ? form.people.value : "",
+    drink: going ? form.drink.value : "",
+    gift: going ? form.gift.value : "",
+    note: form.note.value.trim(),
+    slip: going && file ? await readSlip(file) : null
+  };
+
+  try {
+    if (CONFIG.scriptUrl) {
+      // ponytail: no-cors = we can't read the reply; a network failure still throws
+      await fetch(CONFIG.scriptUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+    } else {
+      console.warn("CONFIG.scriptUrl is empty — answer not saved", payload);
+    }
+  } catch {
+    btn.disabled = false;
+    btn.textContent = "ส่งคำตอบ";
+    showError("ส่งไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง");
+    return;
+  }
+
+  form.hidden = true;
+  $("done-msg").textContent = going
+    ? `เจอกัน ${$("f-date").textContent} อย่าลืมเพิ่มลงปฏิทินนะ`
+    : "เสียดายจัง ไว้เจอกันงานหน้านะ";
+  $("gcal2").hidden = !going;
+  $("done").hidden = false;
+  $("done").focus();
+  document.querySelectorAll(".goat, .goat-mark").forEach(g => g.classList.add("hop"));
+});
+</script>
+</body>
+</html>

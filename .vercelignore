@@ -1,0 +1,4 @@
+# ship only the page and its images; backups, the Apps Script source and editor files stay local
+/*
+!index.html
+!assets

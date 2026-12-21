@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reunion OYNS — ตอบรับคำเชิญ</title>
+<!-- theme: ocean | cyan | day  (change the default here once you've picked one) -->
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "ocean";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  /* ---------- themes: same layout, three moods ---------- */
+  :root, [data-theme=ocean] {       /* 1. deep sea at night, glowing jellyfish */
+    --hero-bg: #061C40; --hero-ink: #EAF6FF; --title: #FFFFFF;
+    --hero-grad: linear-gradient(180deg, #1F66B3 0%, #0F4286 42%, #061C40 100%);
+    --title-shadow: 0 0 2px #fff, 0 0 14px rgba(210,240,255,.9), 0 0 40px rgba(110,185,255,.85), 0 0 90px rgba(50,140,255,.6);
+    --title-blur: 0.4px;
+    --bokeh-a: rgba(110,200,255,.35); --bokeh-b: rgba(190,230,255,.18); --bokeh-c: rgba(3,14,38,.6); --flare: rgba(100,180,255,.3);
+    --ray: rgba(160,215,255,.2); --snow: .75;
+    --tint: #0F4286; --blend: color; --grain: .35;
+    --jelly: #E4F4FF; --bubble: rgba(205,238,255,.55);
+    --star: #FFFFFF; --star-filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(130,200,255,.9));
+    --label-bg: #85CED1; --label-ink: #061C40;
+    --ticket-bg: rgba(6,28,64,.45); --ticket-ink: #EAF6FF;
+    --bg: #061C40; --ink: #EAF6FF; --muted: #9DC2E0; --field: #0B2D5C; --line: #85CED1; --mist: #0A2752; --error: #FF9C8F;
+  }
+  [data-theme=cyan] {               /* 2. cyanotype print on Aqua Splash */
+    --hero-bg: #5DB5BA; --hero-ink: #0E2E4F; --title: #FFFFFF;
+    --hero-grad: linear-gradient(180deg, #A9E1E3 0%, #85CED1 50%, #5DB5BA 100%);
+    --title-shadow: 3px 4px 0 #1D4E89; --title-blur: 0px;
+    --bokeh-a: rgba(255,255,255,.6); --bokeh-b: rgba(29,78,137,.3); --bokeh-c: rgba(255,255,255,.35); --flare: rgba(255,255,255,.6);
+    --ray: rgba(255,255,255,.35); --snow: .8;
+    --tint: #85CED1; --blend: multiply; --grain: .3;
+    --jelly: #FFFFFF; --bubble: rgba(255,255,255,.85);
+    --star: #FFFFFF; --star-filter: drop-shadow(2px 2px 0 #1D4E89);
+    --label-bg: #FFFFFF; --label-ink: #0E2E4F;
+    --ticket-bg: #FFFFFF; --ticket-ink: #0E2E4F;
+    --bg: #EEF8F8; --ink: #0E2E4F; --muted: #4C6B82; --field: #FFFFFF; --line: #0E2E4F; --mist: #D6EEEF; --error: #B3261E;
+  }
+  [data-theme=day] {                /* 3. washed-out daylight film */
+    --hero-bg: #CFE6EC; --hero-ink: #1B3A57; --title: #1B3A57;
+    --hero-grad: linear-gradient(180deg, #F4FAFB 0%, #DCEEF2 55%, #CFE6EC 100%);
+    --title-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 22px rgba(255,255,255,.95); --title-blur: 0.3px;
+    --bokeh-a: rgba(255,255,255,.9); --bokeh-b: rgba(133,206,209,.6); --bokeh-c: rgba(27,58,87,.14); --flare: #FFFFFF;
+    --ray: rgba(255,255,255,.6); --snow: 0;
+    --tint: #85CED1; --blend: soft-light; --grain: .3;
+    --jelly: #3A8DB3; --bubble: rgba(58,141,179,.5);
+    --star: #FFFFFF; --star-filter: drop-shadow(0 0 2px rgba(27,58,87,.5)) drop-shadow(0 0 8px rgba(133,206,209,.9));
+    --label-bg: #85CED1; --label-ink: #1B3A57;
+    --ticket-bg: rgba(255,255,255,.75); --ticket-ink: #1B3A57;
+    --bg: #F6FAFB; --ink: #1B3A57; --muted: #557087; --field: #FFFFFF; --line: #1B3A57; --mist: #E3F2F3; --error: #B3261E;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 1.0625rem/1.7 "Anuphan", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--label-bg); outline-offset: 3px; }
+
+  /* the ref's highlighted caption boxes — reused as the page's label motif */
+  .tag { display: inline-block; background: var(--label-bg); color: var(--label-ink); border: 1.5px solid var(--label-ink); padding: 0.15em 0.6em; line-height: 1.5; }
+
+  /* ---------- hero poster ---------- */
+  .hero { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; display: grid;
+          background: var(--hero-bg); color: var(--hero-ink); padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 1.5rem; }
+  .bg, .tint, .grain, .snow, .deco, .jelly { position: absolute; pointer-events: none; }
+  .bg { inset: -10%; z-index: -4; filter: blur(30px); background:
+      linear-gradient(105deg, transparent 18%, var(--ray) 28%, transparent 38%, transparent 50%, var(--ray) 58%, transparent 66%, var(--ray) 74%, transparent 80%) top / 100% 75% no-repeat,
+      radial-gradient(closest-side, var(--flare), transparent) 82% 80% / 46% 62% no-repeat,
+      radial-gradient(closest-side, var(--bokeh-a), transparent) 10% 18% / 32% 32% no-repeat,
+      radial-gradient(closest-side, var(--bokeh-b), transparent) 58% 8% / 18% 18% no-repeat,
+      radial-gradient(closest-side, var(--bokeh-c), transparent) 28% 88% / 42% 42% no-repeat,
+      radial-gradient(closest-side, var(--bokeh-b), transparent) 94% 30% / 12% 12% no-repeat,
+      var(--hero-grad); }
+  .has-photo .bg { inset: 0; filter: grayscale(1) contrast(1.15) brightness(.85); background: var(--photo) center / cover; }
+  .tint { inset: 0; z-index: -2; background: var(--tint); mix-blend-mode: var(--blend); display: none; }
+  .has-photo .tint { display: block; }
+  .grain { inset: 0; z-index: -1; opacity: var(--grain); mix-blend-mode: overlay;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* drifting specks in the water */
+  .snow { inset: 0; z-index: -1; opacity: var(--snow); background-size: 280px 280px; background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 72%, #fff, transparent),
+      radial-gradient(2px 2px at 58% 40%, rgba(255,255,255,.8), transparent), radial-gradient(1px 1px at 77% 12%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 88% 63%, #fff, transparent), radial-gradient(1px 1px at 45% 90%, #fff, transparent),
+      radial-gradient(1px 1px at 5% 55%, #fff, transparent); }
+  .jelly { z-index: -3; color: var(--jelly); aspect-ratio: 200 / 420; mix-blend-mode: var(--jelly-blend, screen); }
+  [data-theme=day] .jelly { --jelly-blend: multiply; }
+  .jelly-1 { right: 3%; top: 2%; height: min(95%, 54rem, 125vw); }
+  .jelly-2 { left: -4%; top: 40%; height: min(55%, 30rem, 80vw); opacity: 0.55; rotate: 14deg; }
+  .deco { inset: 0; z-index: 0; filter: var(--star-filter); }
+  /* 4-point sparkles + bubbles, from the jellyfish ref */
+  .deco i { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; background: var(--star);
+    clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
+  .deco b { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: 50%;
+    border: 1.5px solid var(--bubble);
+    background: radial-gradient(circle at 30% 28%, var(--bubble) 0 8%, transparent 10%),
+                radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--bubble) 40%, transparent) 100%); }
+
+  .poster { position: relative; z-index: 1; width: 100%; max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+  .tag-1 { align-self: flex-start; font-size: clamp(1rem, 2.2vw, 1.4rem); }
+  .script { font-family: "Great Vibes", cursive; font-weight: 400; color: var(--title); text-shadow: var(--title-shadow);
+    filter: blur(var(--title-blur)); font-size: clamp(3.5rem, min(18vw, 24vh), 13rem); line-height: 0.9; transform: rotate(-5deg); margin: 0.1em 0 0.15em; }
+  .script span { display: block; }
+  .script span + span { padding-left: clamp(10%, 4vw + 4%, 24%); }
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; }
+  .side { font-weight: 500; font-size: clamp(1rem, 2vw, 1.3rem); }
+  .tag-2 { font-size: clamp(1rem, 2.2vw, 1.4rem); margin-left: auto; }
+  .bottom { margin-top: auto; display: grid; gap: 1.25rem; align-items: end; padding-top: 1.5rem; }
+  @media (min-width: 56rem) { .bottom { grid-template-columns: minmax(0, 32rem) 1fr; } .bottom .actions { justify-content: flex-end; } }
+  .tagline { text-align: center; font-style: italic; font-size: clamp(1rem, 2.4vw, 1.5rem); letter-spacing: -0.01em; margin: 0.5rem 0 0; }
+
+  .ticket { display: grid; grid-template-columns: 1fr auto; background: var(--ticket-bg); color: var(--ticket-ink);
+            border: 1.5px solid var(--ticket-ink); backdrop-filter: blur(6px); }
+  .facts { margin: 0; padding: 1rem 1.25rem; display: grid; gap: 0.6rem; }
+  .facts div { display: grid; gap: 0.1rem; }
+  @media (min-width: 30rem) { .facts div { grid-template-columns: 4.5rem 1fr; gap: 0.75rem; } }
+  .facts dt { opacity: 0.75; }
+  .facts dd { margin: 0; font-weight: 600; }
+  .stub { border-left: 1.5px dashed var(--ticket-ink); padding: 1rem 1.1rem; display: grid; align-content: center; justify-items: center; text-align: center; }
+  .price { font: 400 3.2rem/1 "Great Vibes", cursive; }
+  .stub small { font-size: 0.85rem; opacity: 0.8; line-height: 1.4; margin-top: 0.35rem; }
+
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: 500 1rem/1 "Anuphan", sans-serif;
+         color: var(--ink); background: transparent; border: 1.5px solid var(--ink); padding: 0.9rem 1.3rem; text-decoration: none; cursor: pointer; }
+  .btn-primary { background: var(--label-bg); color: var(--label-ink); border-color: var(--label-ink); }
+  .btn-ghost { color: var(--hero-ink); border-color: var(--hero-ink); }
+  .btn-ink { background: var(--ink); color: var(--bg); width: 100%; font-size: 1.1rem; padding: 1.1rem; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* ---------- page below the poster ---------- */
+  main { max-width: 38rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  section { padding: 3rem 0; }
+  section + section { border-top: 1.5px dashed var(--line); }
+  h2.tag { font-size: 1.4rem; font-weight: 500; margin-bottom: 0.75rem; }
+  .sub { color: var(--muted); margin: 0 0 1.75rem; }
+
+  .field { margin-bottom: 1.5rem; }
+  .field > label, legend { display: block; font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  input[type=text], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--field);
+    padding: 0.8rem 1rem; border: 1.5px solid var(--line); border-radius: 0; }
+  textarea { min-height: 5.5rem; resize: vertical; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .choice span { display: block; text-align: center; padding: 0.85rem 0.5rem; border: 1.5px solid var(--line); background: var(--field); cursor: pointer; }
+  .choice input:checked + span { background: var(--label-bg); color: var(--label-ink); border-color: var(--label-ink); font-weight: 600; }
+  .choice input:focus-visible + span { outline: 3px solid var(--label-bg); outline-offset: 3px; }
+  #if-going[disabled] { display: none; }
+
+  .deposit { background: var(--mist); border: 1.5px solid var(--line); padding: 1.5rem; margin: 0.5rem 0 1.5rem; }
+  .deposit h3 { font-size: 1.2rem; }
+  .deposit-grid { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  @media (min-width: 34rem) { .deposit-grid { grid-template-columns: 10rem 1fr; align-items: start; } }
+  .qr { width: 10rem; height: 10rem; background: #fff; padding: 0.5rem; display: block; }
+  .amount { font: 400 3rem/1 "Great Vibes", cursive; }
+  .bank { margin: 0.5rem 0 0.75rem; }
+  .copy { font-size: 0.9rem; padding: 0.55rem 1rem; }
+  input[type=file] { font: inherit; max-width: 100%; color: var(--ink); }
+  .hint { font-size: 0.9rem; color: var(--muted); margin: 0.35rem 0 0; }
+  .error { color: var(--error); font-weight: 600; margin: 0 0 1rem; }
+
+  .done { text-align: center; padding: 1rem 0; }
+  .done .script { font-size: clamp(4rem, 16vw, 6rem); color: var(--ink); transform: rotate(-4deg); margin-bottom: 1.25rem; }
+  .info { display: grid; gap: 1.25rem; margin: 0; }
+  .info dt { font-weight: 600; }
+  .info dd { margin: 0; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); padding: 0 1.25rem 5rem; font-style: italic; }
+
+  /* preview-only theme picker */
+  .switcher { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 10; display: flex; gap: 0.35rem; font-size: 0.85rem; }
+  .switcher a { text-decoration: none; }
+  .switcher a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* the title glows into focus, sparkles land and twinkle, jellyfish drift */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .script { animation: glowin 1.6s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes glowin { from { opacity: 0; filter: blur(18px); } }
+    .deco i { animation: starin 0.5s cubic-bezier(.3,1.6,.5,1) calc(1s + var(--d, 0s)) both,
+                         twinkle 3.2s ease-in-out calc(1.6s + var(--d, 0s)) infinite; }
+    @keyframes starin { from { opacity: 0; transform: scale(0.2) rotate(-90deg); } }
+    @keyframes twinkle { 50% { opacity: 0.35; scale: 0.7; } }
+    .jelly-1 { animation: drift 9s ease-in-out infinite; }
+    .jelly-2 { animation: drift 11s ease-in-out -4s infinite; }
+    @keyframes drift { 50% { translate: 0 -28px; } }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <!-- jellyfish drawing, used twice below; colour follows --jelly -->
+  <svg width="0" height="0" style="position:absolute;color:var(--jelly)" aria-hidden="true">
+    <defs>
+      <radialGradient id="jelly-bell" cx="50%" cy="38%" r="62%">
+        <stop offset="0" stop-color="currentColor" stop-opacity=".8"/>
+        <stop offset=".55" stop-color="currentColor" stop-opacity=".35"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".06"/>
+      </radialGradient>
+      <filter id="jelly-glow" x="-50%" y="-20%" width="200%" height="140%">
+        <feGaussianBlur stdDeviation="5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <symbol id="jelly" viewBox="0 0 200 420">
+      <g filter="url(#jelly-glow)" fill="none" stroke="currentColor" stroke-linecap="round">
+        <g stroke-width="1.1" opacity=".55">
+          <path d="M32 112 C28 180 44 240 30 320 C22 370 34 400 30 418"/>
+          <path d="M56 116 C60 190 48 250 58 330 C64 380 54 405 56 418"/>
+          <path d="M144 116 C140 190 152 250 142 330 C136 380 146 405 144 418"/>
+          <path d="M168 112 C172 180 156 240 170 320 C178 370 166 400 170 418"/>
+          <path d="M80 118 C76 200 90 270 78 360"/>
+          <path d="M120 118 C124 200 110 270 122 360"/>
+        </g>
+        <g stroke-width="16" opacity=".3">
+          <path d="M88 112 C78 150 98 180 84 220 C72 255 92 280 80 320"/>
+          <path d="M112 112 C122 150 102 180 116 220 C128 255 108 280 120 320"/>
+        </g>
+        <g stroke-width="2.4" opacity=".85">
+          <path d="M88 112 C78 150 98 180 84 220 C72 255 92 280 80 320"/>
+          <path d="M112 112 C122 150 102 180 116 220 C128 255 108 280 120 320"/>
+          <path d="M100 114 C96 160 106 200 98 250 C92 280 102 300 98 330" stroke-width="1.6"/>
+        </g>
+        <path d="M18 112 C18 42 66 12 100 12 C134 12 182 42 182 112 C168 104 154 118 140 110 C126 120 114 106 100 114 C86 106 74 120 60 110 C46 118 32 104 18 112 Z" fill="url(#jelly-bell)" stroke-width="1.6" stroke-opacity=".7"/>
+        <g stroke-width="1.2" opacity=".5">
+          <path d="M100 14 C92 50 92 80 100 112"/>
+          <path d="M60 26 C52 60 54 88 62 110"/>
+          <path d="M140 26 C148 60 146 88 138 110"/>
+          <ellipse cx="80" cy="70" rx="12" ry="16"/>
+          <ellipse cx="120" cy="70" rx="12" ry="16"/>
+        </g>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="bg"></div><div class="tint"></div>
+  <svg class="jelly jelly-1" aria-hidden="true"><use href="#jelly"/></svg>
+  <svg class="jelly jelly-2" aria-hidden="true"><use href="#jelly"/></svg>
+  <div class="grain"></div><div class="snow"></div>
+  <div class="deco" aria-hidden="true">
+    <i style="--x:58%;--y:5%;--s:clamp(2.2rem,5vw,3.6rem);--d:0s"></i>
+    <i style="--x:88%;--y:4%;--s:1.2rem;--d:.1s"></i>
+    <i style="--x:44%;--y:14%;--s:1.1rem;--d:.2s"></i>
+    <i style="--x:72%;--y:30%;--s:clamp(1.6rem,3vw,2.4rem);--d:.3s"></i>
+    <i style="--x:93%;--y:46%;--s:clamp(1.8rem,4vw,3rem);--d:.4s"></i>
+    <i style="--x:6%;--y:62%;--s:1.4rem;--d:.5s"></i>
+    <i style="--x:52%;--y:84%;--s:1.2rem;--d:.6s"></i>
+    <b style="--x:80%;--y:8%;--s:clamp(2.6rem,5vw,4rem)"></b>
+    <b style="--x:66%;--y:20%;--s:1.6rem"></b>
+    <b style="--x:12%;--y:40%;--s:clamp(2.2rem,4vw,3.2rem)"></b>
+    <b style="--x:4%;--y:50%;--s:1.2rem"></b>
+    <b style="--x:90%;--y:70%;--s:2rem"></b>
+  </div>
+
+  <div class="poster">
+    <p class="tag tag-1">ไม่เจอกันแรมปี ขอคนดีจงกลับมาพบกัน</p>
+    <h1 class="script"><span>Reunion</span><span>OYNS</span></h1>
+    <div class="meta">
+      <span class="side">YNS21–23 &amp; YNS Affiliate</span>
+      <p class="tag tag-2">กินข้าวมื้อนี้ ไม่มีกลับไปทำแน่นอน</p>
+    </div>
+
+    <div class="bottom">
+      <div class="ticket">
+        <dl class="facts">
+          <div><dt>วันที่</dt><dd id="f-date"></dd></div>
+          <div><dt>เวลา</dt><dd id="f-time"></dd></div>
+          <div><dt>สถานที่</dt><dd id="f-place"></dd></div>
+        </dl>
+        <div class="stub">
+          <span class="price" id="price"></span>
+          <small>บาท / คน<br>โอนมัดจำ<br>ตอนตอบรับ</small>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#rsvp">ตอบรับคำเชิญ</a>
+        <a class="btn btn-ghost" id="gcal" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
+        <a class="btn btn-ghost" id="map" target="_blank" rel="noopener">เปิดแผนที่</a>
+      </div>
+    </div>
+    <p class="tagline">#ปานะคุณภาพ #มื้อดึกไม่มีศีล 8 #อยากเจอด้วยรัก</p>
+  </div>
+</header>
+
+<main>
+  <section id="rsvp" aria-labelledby="rsvp-h">
+    <form id="form" novalidate>
+      <h2 class="tag" id="rsvp-h">ตอบรับคำเชิญ</h2>
+      <p class="sub">ตอบไว้ก่อน จะได้จองโต๊ะ เตรียมของกินของดื่มให้พอทุกคน</p>
+
+      <div class="field">
+        <label for="name">ชื่อเล่น หรือชื่อที่เพื่อนเรียก</label>
+        <input type="text" id="name" name="name" required autocomplete="nickname" maxlength="60">
+      </div>
+
+      <fieldset class="field">
+        <legend>มางานไหม</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="going" value="มา" required><span>ไปแน่นอน</span></label>
+          <label class="choice"><input type="radio" name="going" value="ไม่มา"><span>ไปไม่ได้</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset id="if-going" disabled>
+        <fieldset class="field">
+          <legend>มากี่คน</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="people" value="1" required><span>มาคนเดียว</span></label>
+            <label class="choice"><input type="radio" name="people" value="2"><span>มา +1</span></label>
+          </div>
+          <p class="hint">พามาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>ดื่มแอลกอฮอล์ไหม</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="drink" value="ดื่ม" required><span>ดื่ม</span></label>
+            <label class="choice"><input type="radio" name="drink" value="ไม่ดื่ม"><span>ไม่ดื่ม</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>ร่วมแลกของขวัญไหม</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="gift" value="แลก" required><span>แลก</span></label>
+            <label class="choice"><input type="radio" name="gift" value="ไม่แลก"><span>ไม่แลก</span></label>
+          </div>
+        </fieldset>
+
+        <div class="deposit">
+          <h3>โอนค่ามัดจำ</h3>
+          <div class="deposit-grid">
+            <img class="qr" id="qr" alt="QR พร้อมเพย์สำหรับโอนค่ามัดจำ" width="160" height="160">
+            <div>
+              <div class="amount" id="amount"></div>
+              <p class="bank" id="bank"></p>
+              <button type="button" class="btn copy" id="copy">คัดลอกเลขบัญชี</button>
+            </div>
+          </div>
+          <div class="field" style="margin:1.25rem 0 0">
+            <label for="slip">แนบสลิป (ถ้าโอนแล้ว)</label>
+            <input type="file" id="slip" name="slip" accept="image/*">
+            <p class="hint">รูปภาพไม่เกิน 5 MB ยังไม่โอนตอนนี้ก็ส่งคำตอบก่อนได้ แล้วส่งสลิปให้ผู้จัดทาง LINE ทีหลัง</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">ฝากบอกผู้จัด (ชื่อ +1 แพ้อาหาร ฯลฯ)</label>
+        <textarea id="note" name="note" maxlength="500"></textarea>
+      </div>
+
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn btn-ink" id="submit">ส่งคำตอบ</button>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <p class="script" aria-hidden="true">see you</p>
+      <h2 class="tag">ได้รับคำตอบแล้ว</h2>
+      <p class="sub" id="done-msg"></p>
+      <a class="btn btn-primary" id="gcal2" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="detail-h">
+    <h2 class="tag" id="detail-h">รายละเอียดงาน</h2>
+    <p class="sub">อ่านก่อนมา จะได้ไม่พลาดอะไร</p>
+    <dl class="info">
+      <div><dt>ในงานมีอะไร</dt><dd>ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต</dd></div>
+      <div><dt>ค่าบัตร</dt><dd>500 บาทต่อคน โอนมัดจำคนละ 500 บาทตอนตอบรับ</dd></div>
+      <div><dt>ใครมาได้บ้าง</dt><dd>พา +1 มาได้ 1 คน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</dd></div>
+      <div><dt>สถานที่</dt><dd>House Lagom (Sukhumvit 20) · <a id="map2" target="_blank" rel="noopener">เปิดใน Google Maps</a></dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>#อยากเจอด้วยรัก</footer>
+
+<!-- ponytail: preview-only — delete this nav once a theme is picked -->
+<nav class="switcher" aria-label="เลือกแบบ">
+  <a class="tag" href="?theme=ocean">1 Ocean</a>
+  <a class="tag" href="?theme=cyan">2 Cyanotype</a>
+  <a class="tag" href="?theme=day">3 Daylight</a>
+</nav>
+
+<script>
+// ===== แก้ข้อมูลงานที่นี่ที่เดียว =====
+const CONFIG = {
+  title: "Reunion OYNS",
+  start: "2027-01-03T19:00",          // เวลาไทย
+  end:   "2027-01-04T00:00",
+  place: "House Lagom (Sukhumvit 20)",
+  mapUrl: "https://maps.app.goo.gl/MznEBmaNXVPcFs7W6",
+  calendarNote: "ปานะเนื้อ, แลกของขวัญประจำปี, อัพเดทชีวิตและอนาคต\n+1 ได้ 1 คน (YNS21-23, YNS Affiliate)",
+  ticket: 500,                        // ค่าบัตรต่อคน (โชว์บนตั๋ว)
+  deposit: 500,                       // มัดจำต่อคน — มา +1 จะคูณ 2 อัตโนมัติ
+  promptpay: "0812345678",            // TODO: เบอร์หรือเลขบัตรประชาชนของพร้อมเพย์จริง
+  bank: "กสิกรไทย 123-4-56789-0 (ชื่อบัญชี)", // TODO: บัญชีจริง
+  account: "1234567890",              // TODO: เลขที่ให้ปุ่ม "คัดลอก"
+  photo: "",                          // รูปพื้นหลัง เช่น "photo.jpg" (รูปแก๊ง) — เว้นว่าง = แสงโบเก้
+  scriptUrl: ""                       // URL ของ Google Apps Script (ดู apps-script.gs)
+};
+// =====================================
+
+const $ = id => document.getElementById(id);
+const start = new Date(CONFIG.start), end = new Date(CONFIG.end);
+const t = d => d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+const gcalDate = s => s.replace(/[-:]/g, "") + "00";
+const gcal = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+  action: "TEMPLATE",
+  text: CONFIG.title,
+  dates: gcalDate(CONFIG.start) + "/" + gcalDate(CONFIG.end),
+  ctz: "Asia/Bangkok",
+  location: CONFIG.place,
+  details: CONFIG.calendarNote + "\n\nตอบรับ / รายละเอียด: " + location.href
+});
+
+document.title = CONFIG.title + " — ตอบรับคำเชิญ";
+$("f-date").textContent = start.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+$("f-time").textContent = `${t(start)} – ${t(end)} น.`;
+$("f-place").textContent = CONFIG.place;
+$("price").textContent = CONFIG.ticket.toLocaleString("th-TH");
+$("gcal").href = $("gcal2").href = gcal;
+$("map").href = $("map2").href = CONFIG.mapUrl;
+$("bank").textContent = CONFIG.bank;
+if (CONFIG.photo) {
+  const hero = document.querySelector(".hero");
+  hero.classList.add("has-photo");
+  hero.style.setProperty("--photo", `url("${encodeURI(CONFIG.photo)}")`);
+}
+document.querySelectorAll(".switcher a").forEach(a => {
+  if (new URL(a.href).searchParams.get("theme") === document.documentElement.dataset.theme) a.setAttribute("aria-current", "true");
+});
+
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText(CONFIG.account);
+  $("copy").textContent = "คัดลอกแล้ว";
+};
+
+const form = $("form");
+// disabled fieldset = hidden + skipped by validation, so "ไม่มา" needs no extra answers
+const sync = () => {
+  $("if-going").disabled = form.going.value !== "มา";
+  const total = CONFIG.deposit * (form.people.value === "2" ? 2 : 1);
+  $("amount").textContent = total.toLocaleString("th-TH") + " บาท";
+  $("qr").src = `https://promptpay.io/${CONFIG.promptpay}/${total}.png`;
+};
+form.addEventListener("change", sync);
+window.addEventListener("pageshow", sync); // browser may restore answers on reload/back
+
+const readSlip = file => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok({ name: file.name, type: file.type, data: r.result.split(",")[1] });
+  r.onerror = fail;
+  r.readAsDataURL(file);
+});
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("error");
+  err.hidden = true;
+  const showError = msg => { err.textContent = msg; err.hidden = false; };
+
+  if (!form.checkValidity()) {
+    const bad = form.querySelector("input:invalid"); // not bare :invalid — fieldsets match it too
+    const fs = bad.closest("fieldset.field");
+    showError(fs ? `ยังไม่ได้ตอบ: ${fs.querySelector("legend").textContent}` : "กรุณากรอกชื่อ");
+    bad.focus();
+    return;
+  }
+  const file = $("slip").files[0];
+  const going = form.going.value === "มา";
+  if (going && file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+    showError("สลิปต้องเป็นรูปภาพ ขนาดไม่เกิน 5 MB");
+    return;
+  }
+
+  const btn = $("submit");
+  btn.disabled = true;
+  btn.textContent = "กำลังส่ง…";
+  const payload = {
+    name: $("name").value.trim(),   // not form.name: that's the form's own attribute
+    going: form.going.value,
+    people: going ? form.people.value : "",
+    drink: going ? form.drink.value : "",
+    gift: going ? form.gift.value : "",
+    note: form.note.value.trim(),
+    slip: going && file ? await readSlip(file) : null
+  };
+
+  try {
+    if (CONFIG.scriptUrl) {
+      // ponytail: no-cors = we can't read the reply; a network failure still throws
+      await fetch(CONFIG.scriptUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+    } else {
+      console.warn("CONFIG.scriptUrl is empty — answer not saved", payload);
+    }
+  } catch {
+    btn.disabled = false;
+    btn.textContent = "ส่งคำตอบ";
+    showError("ส่งไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง");
+    return;
+  }
+
+  form.hidden = true;
+  $("done-msg").textContent = going
+    ? `เจอกัน ${$("f-date").textContent} อย่าลืมเพิ่มลงปฏิทินนะ`
+    : "เสียดายจัง ไว้เจอกันงานหน้านะ";
+  $("gcal2").hidden = !going;
+  $("done").hidden = false;
+  $("done").focus();
+});
+</script>
+</body>
+</html>
