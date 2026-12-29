@@ -391,7 +391,7 @@
     <dl class="info">
       <div><dt>วันและเวลา</dt><dd>อาทิตย์ 3 มกราคม 2570 เวลา 19:00–00:00 น.</dd></div>
       <div><dt>สถานที่</dt><dd>Arai Arai Cafe &amp; Community · <a id="map2" target="_blank" rel="noopener">เปิดใน Google Maps</a></dd></div>
-      <div><dt>ค่าเข้าร่วม</dt><dd>202.70 บาทต่อคน เป็นค่าปิดร้านและค่าอุปกรณ์จัดกิจกรรม ไม่รวมอาหารและเครื่องดื่ม</dd></div>
+      <div><dt>ค่าเข้าร่วม</dt><dd>202.7 บาทต่อคน เป็นค่าปิดร้านและค่าอุปกรณ์จัดกิจกรรม ไม่รวมอาหารและเครื่องดื่ม</dd></div>
       <div><dt>อาหารและเครื่องดื่ม</dt><dd><strong>กินข้าวมาก่อนนะ ที่ร้านไม่มีอาหารขาย มีขายแค่เครื่องดื่ม ทั้งแบบมีและไม่มีแอลกอฮอล์</strong><br><a href="#menu">ดูเมนูเครื่องดื่มได้ด้านล่าง</a></dd></div>
       <div><dt>แลกของขวัญ</dt><dd>ใครอยากเล่น เตรียมของขวัญมา 1 ชิ้น ขั้นต่ำ 67 บาท ไม่เกิน 100 บาท</dd></div>
       <div><dt>ใครมาได้บ้าง</dt><dd>YNS21–23 และ YNS Affiliate พา +1 มาได้ 1 คน จ่ายเท่ากัน และกรอกฟอร์มแยกอีกรอบ</dd></div>
@@ -460,7 +460,7 @@ const CONFIG = {
   place: "Arai Arai Cafe & Community",
   mapUrl: "https://www.google.com/maps/place/Arai+Arai+Cafe+%26+Community/@13.7410091,100.5142182,17z/data=!4m6!3m5!1s0x30e2992137ee50b9:0x601f9b4ebe9ffd89!8m2!3d13.7410091!4d100.5142182!16s%2Fg%2F11mvz6s99t",
   calendarNote: "กินข้าวมาก่อนนะ ที่ร้านไม่มีอาหารขาย มีแค่เครื่องดื่ม\nถ้าแลกของขวัญ เตรียมมา 1 ชิ้น ราคา 67-100 บาท",
-  ticket: 202.70,                        // ค่าเข้าร่วมต่อคน
+  ticket: 202.7,                        // ค่าเข้าร่วมต่อคน
   closeAt: "2027-01-01T21:00:00+07:00", // ถึงเวลานี้ฟอร์มปิดเอง
   qr: "assets/qr.png",                // รูป QR รับเงิน
   bank: "ชื่อบัญชี นาย ภากร จาดเจริญ (MAKE by KBank)", // โชว์ข้าง QR
@@ -485,9 +485,8 @@ document.title = CONFIG.title + " — ลงทะเบียน";
 $("f-date").textContent = start.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 $("f-time").textContent = `${t(start)} – ${t(end)} น.`;
 $("f-place").textContent = CONFIG.place;
-const baht = { minimumFractionDigits: 2 };
-$("price").textContent = CONFIG.ticket.toLocaleString("th-TH", baht);
-$("amount").textContent = CONFIG.ticket.toLocaleString("th-TH", baht) + " บาท";
+$("price").textContent = CONFIG.ticket.toLocaleString("th-TH");
+$("amount").textContent = CONFIG.ticket.toLocaleString("th-TH") + " บาท";
 $("map").href = $("map2").href = CONFIG.mapUrl;
 $("bank").textContent = CONFIG.bank;
 if (CONFIG.qr) { $("qr").src = $("qr-save").href = CONFIG.qr; $("qr").hidden = $("qr-save").hidden = false; $("qr-empty").hidden = true; }

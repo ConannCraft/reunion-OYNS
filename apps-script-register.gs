@@ -1,22 +1,14 @@
 // เก็บคำตอบฟอร์มลงทะเบียน Reunion OYNS ลง Google Sheet + เก็บสลิปลงโฟลเดอร์ใน Drive
-// รัน setup() หนึ่งครั้งก่อน deploy: สร้างชีตกับโฟลเดอร์ให้เอง แล้วพิมพ์ลิงก์ใน log
+// รัน setup() หนึ่งครั้งก่อน deploy: สร้างโฟลเดอร์สลิป และเช็กว่าเปิดชีตได้
 const HEADERS = ['เวลา', 'ชื่อ', 'รุ่น', 'มากับใคร (ถ้าเป็น +1)', 'พา +1', 'ชื่อ +1', 'มาถึง', 'มาช้ากี่โมง', 'ดื่ม', 'แลกของขวัญ', 'ฝากบอก', 'สลิป', 'เช็กเงินแล้ว', 'รหัส'];
+
+// แท็บ "ลงทะเบียน" ในชีต Reunion OYNS (ใส่ ID จริงใน Apps Script เท่านั้น อย่า commit เพราะ repo นี้เป็นสาธารณะ)
+const SHEET_ID = 'PUT_SHEET_ID_HERE';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('SHEET')) {
-    const ss = SpreadsheetApp.create('Reunion OYNS ลงทะเบียน');
-    const sh = ss.getSheets()[0].setName('ลงทะเบียน');
-    ss.setSpreadsheetTimeZone('Asia/Bangkok');
-    sh.appendRow(HEADERS);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange('M2:M200').insertCheckboxes();
-    props.setProperty('SHEET', ss.getId());
-  }
   if (!props.getProperty('FOLDER')) props.setProperty('FOLDER', DriveApp.createFolder('Reunion OYNS สลิป').getId());
-  console.log(SpreadsheetApp.openById(props.getProperty('SHEET')).getUrl());
-  console.log(DriveApp.getFolderById(props.getProperty('FOLDER')).getUrl());
+  console.log(SpreadsheetApp.openById(SHEET_ID).getSheetByName('ลงทะเบียน').getRange('A1:N1').getValues()[0].join(' | '));
 }
 
 // stop guest text like "=IMPORTXML(...)" from running as a formula in the sheet
@@ -33,7 +25,7 @@ function doPost(e) {
     if (d.form !== 'register' || !d.name || !d.id) return reply({ ok: false, error: 'bad request' });
     if (!d.slip || !/^image\//.test(d.slip.type) || d.slip.data.length > 7.5e6) return reply({ ok: false, error: 'bad slip' });
     const props = PropertiesService.getScriptProperties();
-    const sh = SpreadsheetApp.openById(props.getProperty('SHEET')).getSheetByName('ลงทะเบียน');
+    const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('ลงทะเบียน');
     const ids = sh.getRange(1, 14, sh.getMaxRows(), 1).getValues().map(r => String(r[0]));
     if (ids.includes(String(d.id))) return reply({ ok: true, duplicate: true }); // retry of an answer already saved
     const names = sh.getRange(1, 2, sh.getMaxRows(), 1).getValues();
