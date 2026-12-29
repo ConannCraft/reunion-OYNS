@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reunion OYNS — แบบสำรวจ</title>
+<title>Reunion OYNS — ลงทะเบียน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@400;600&family=Great+Vibes&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
@@ -215,6 +215,24 @@
   @media (prefers-reduced-motion: no-preference) {
     .deep-sparks .spark { animation: twinkle 2.8s ease-in-out calc(var(--d) * -1s) infinite; }
   }
+  .notice { border: 1.5px solid #FFD66B; border-radius: 6px; padding: 1.1rem 1.25rem; margin: 0 0 1.75rem; background: rgba(255,214,107,.1); }
+  .notice p { margin: 0; }
+  .notice p + p { margin-top: .35rem; }
+  .notice strong { color: #FFD66B; }
+  .info dd strong { color: var(--ink); }
+  .menu h3 { font-family: var(--serif); font-size: 1.2rem; margin: 1.75rem 0 0; }
+  .menu .hint { margin: .15rem 0 .4rem; }
+  .menu summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding: .25rem 0; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary h2 { margin: 0; }
+  .menu summary::after { content: "กดดูเมนู"; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .menu [open] summary::after { content: "ปิด"; }
+  .menu dl { margin: 0; }
+  .menu dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .menu dd { margin: 0; font-weight: 600; }
+  .menu dt small { color: #FFD66B; margin-left: .4rem; }
+  .menu-note { margin-top: 1.5rem !important; }
+  .qr-empty { display: grid; place-items: center; text-align: center; color: var(--deep); font-weight: 600; font-size: .95rem; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -229,7 +247,6 @@
   <div class="poster">
     <p class="verse">ไม่เจอกันแรมปี<br>ขอคนดีจงกลับมาพบกัน</p>
     <h1 class="script" aria-label="Reunion OYNS"><span>Reunion</span><span class="mark"><span class="word" aria-hidden="true"><i style="--i:0">O</i><i style="--i:1">Y</i><i style="--i:2">N</i><i style="--i:3">S</i><b class="spark s1"></b><b class="spark s2"></b><b class="spark s3"></b><b class="spark s4"></b></span></span></h1>
-    <p class="verse verse-2">กินข้าวมื้อนี้<br>ไม่มีกลับไปทำแน่นอน</p>
 
     <div class="bottom">
       <div class="ticket">
@@ -239,13 +256,14 @@
           <div><dt>สถานที่</dt><dd id="f-place"></dd></div>
         </dl>
         <div class="stub">
-          <span class="price script" id="close-day"></span>
-          <small id="close-label"></small>
+          <span class="price script" id="price"></span>
+          <small>บาท / คน</small>
         </div>
       </div>
       <div>
         <div class="actions">
-          <a class="btn" href="#rsvp">ตอบแบบสำรวจ</a>
+          <a class="btn" href="#rsvp">ลงทะเบียน</a>
+          <a class="link" id="map" target="_blank" rel="noopener">เปิดแผนที่</a>
           <a class="link" id="gcal" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
         </div>
       </div>
@@ -264,98 +282,103 @@
 
 <main>
   <section id="rsvp" aria-labelledby="rsvp-h">
-    <form id="form" novalidate>
-      <h2 id="rsvp-h">แบบสำรวจ</h2>
-      <p class="sub">วันและเวลาตายตัวแล้ว ส่วนสถานที่และรูปแบบงานจะสรุปจากคำตอบของทุกคน ใช้เวลาไม่ถึง 2 นาที</p>
+    <h2 id="rsvp-h">ลงทะเบียน</h2>
+    <p class="sub" id="sub">โอนก่อน แนบสลิป แล้วกดส่ง ปิดรับ<span id="close-label"></span></p>
 
+    <div class="notice">
+      <p><strong>กินข้าวมาก่อนนะ ที่ร้านไม่มีอาหารขาย ร้านขายแค่เครื่องดื่ม ทั้งแบบมีและไม่มีแอลกอฮอล์</strong></p>
+      <p>ค่าเครื่องดื่มไม่รวมในค่าเข้าร่วม</p>
+    </div>
+
+    <form id="form" novalidate>
       <div class="field">
         <label for="name">ชื่อเล่น หรือชื่อที่เพื่อนเรียก</label>
         <input type="text" id="name" name="name" required autocomplete="nickname" maxlength="60">
       </div>
 
       <fieldset class="field">
-        <legend>มาได้ไหม วันอาทิตย์ที่ 3 ม.ค. ตั้งแต่ 19:00 น.</legend>
-        <div class="choices stack">
-          <label class="choice"><input type="radio" name="going" value="มา" required><span>ไปได้แน่นอน</span></label>
-          <label class="choice"><input type="radio" name="going" value="มาช้า"><span>ไปได้ แต่ไปช้า</span></label>
-          <label class="choice"><input type="radio" name="going" value="ไม่มา"><span>ไปไม่ได้</span></label>
+        <legend>รุ่น</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="gen" value="YNS21" required><span>YNS21</span></label>
+          <label class="choice"><input type="radio" name="gen" value="YNS22"><span>YNS22</span></label>
+          <label class="choice"><input type="radio" name="gen" value="YNS23"><span>YNS23</span></label>
+          <label class="choice"><input type="radio" name="gen" value="Affiliate"><span>YNS Affiliate</span></label>
+          <label class="choice" style="grid-column:1/-1"><input type="radio" name="gen" value="+1"><span>ไม่ใช่ YNS เป็น +1 ของเพื่อน</span></label>
         </div>
-        <input type="text" class="follow" id="late" name="late" placeholder="ประมาณกี่โมง เช่น 20:30" maxlength="40" hidden disabled>
+        <input type="text" class="follow" id="host" name="host" aria-label="มากับใคร" placeholder="มากับใคร" maxlength="60" required hidden disabled>
       </fieldset>
 
-      <fieldset id="if-going" disabled>
-        <fieldset class="field">
-          <legend>อยากได้งานแบบไหน</legend>
-          <div class="choices stack">
-            <label class="choice"><input type="radio" name="format" value="กินข้าว" required><span>กินข้าว / ไปร้านอาหาร</span></label>
-            <label class="choice"><input type="radio" name="format" value="ปาร์ตี้"><span>ปาร์ตี้ / สังสรรค์</span></label>
-            <label class="choice"><input type="radio" name="format" value="แบบไหนก็ได้"><span>แบบไหนก็ได้</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>ดื่มแอลกอฮอล์ไหม</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="drink" value="ดื่ม" required><span>ดื่ม</span></label>
-            <label class="choice"><input type="radio" name="drink" value="ไม่ดื่ม"><span>ไม่ดื่ม</span></label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label for="food">อาหารที่ทานไม่ได้ (ถ้ามี)</label>
-          <input type="text" id="food" name="food" placeholder="เช่น ไม่ทานหมู ไม่ทานเนื้อ มังสวิรัติ ฮาลาล แพ้อาหาร" maxlength="120">
+      <fieldset class="field" id="plus-field">
+        <legend>พา +1 มาด้วยไหม</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="plus" value="ไม่พา" required><span>มาคนเดียว</span></label>
+          <label class="choice"><input type="radio" name="plus" value="พา"><span>พา +1</span></label>
         </div>
-
-        <fieldset class="field">
-          <legend>พาใครมาด้วยไหม</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="plus" value="ไม่พา" required><span>มาคนเดียว</span></label>
-            <label class="choice"><input type="radio" name="plus" value="พา"><span>พา +1</span></label>
-          </div>
-          <input type="text" class="follow" id="plus-who" name="plusWho" placeholder="พาใครมา เช่น แฟน เพื่อนรุ่นเดียวกัน" maxlength="80" hidden disabled>
-          <p class="hint">พามาได้ 1 คน และ +1 จ่ายค่าใช้จ่ายเท่ากับทุกคน</p>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>อยากให้มีกิจกรรมอะไรบ้าง (เลือกได้หลายข้อ)</legend>
-          <div class="choices stack">
-            <label class="choice"><input type="checkbox" name="act" value="แลกของขวัญ"><span>แลกของขวัญ (ราคาไม่เกิน 100 บาท)</span></label>
-            <label class="choice"><input type="checkbox" name="act" value="อัปเดตชีวิต"><span>อัปเดตชีวิต ตอนนี้ใครทำอะไรอยู่</span></label>
-            <label class="choice"><input type="checkbox" name="act" value="เกม/ควิซ"><span>เกม / ควิซสมัยมัธยม</span></label>
-          </div>
-          <input type="text" class="follow" id="act-other" name="actOther" placeholder="อย่างอื่น เสนอมาได้เลย" maxlength="120">
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>อยากช่วยจัดงานไหม (ไม่บังคับ)</legend>
-          <div class="choices">
-            <label class="choice"><input type="checkbox" name="help" value="จองร้าน"><span>หาร้าน / จองร้าน</span></label>
-            <label class="choice"><input type="checkbox" name="help" value="เกม"><span>คิดเกม</span></label>
-            <label class="choice"><input type="checkbox" name="help" value="เก็บเงิน"><span>เก็บเงิน</span></label>
-            <label class="choice"><input type="checkbox" name="help" value="ถ่ายรูป"><span>ถ่ายรูป</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>งบที่จ่ายได้ต่อคน</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="budget" value="<300" required><span>ไม่เกิน 300</span></label>
-            <label class="choice"><input type="radio" name="budget" value="300-500"><span>300–500</span></label>
-            <label class="choice"><input type="radio" name="budget" value="500-800"><span>500–800</span></label>
-            <label class="choice"><input type="radio" name="budget" value="800-1200"><span>800–1,200</span></label>
-            <label class="choice"><input type="radio" name="budget" value=">1200"><span>มากกว่า 1,200</span></label>
-          </div>
-          <p class="hint">หน่วยเป็นบาท ต้องโอนล่วงหน้า ยอดจริงจะแจ้งตอนเปิดลงทะเบียน</p>
-        </fieldset>
+        <input type="text" class="follow" id="plus-who" name="plusWho" aria-label="ชื่อ +1" placeholder="ชื่อ +1" maxlength="60" required hidden disabled>
+        <p class="hint">พามาได้ 1 คน จ่ายเท่ากัน <b>และต้องกรอกฟอร์มนี้อีกรอบสำหรับ +1</b> พร้อมสลิปของเขา</p>
       </fieldset>
+
+      <fieldset class="field">
+        <legend>มาถึงกี่โมง</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="going" value="มา" required><span>มาตรงเวลา 19:00</span></label>
+          <label class="choice"><input type="radio" name="going" value="มาช้า"><span>มาช้า</span></label>
+        </div>
+        <input type="text" class="follow" id="late" name="late" aria-label="มาถึงประมาณกี่โมง" placeholder="ประมาณกี่โมง เช่น 20:30" maxlength="40" required hidden disabled>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>ดื่มแอลกอฮอล์ไหม</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="drink" value="ดื่ม" required><span>ดื่ม</span></label>
+          <label class="choice"><input type="radio" name="drink" value="ไม่ดื่ม"><span>ไม่ดื่ม</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>ร่วมแลกของขวัญไหม</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="gift" value="แลก" required><span>แลก</span></label>
+          <label class="choice"><input type="radio" name="gift" value="ไม่แลก"><span>ไม่แลก</span></label>
+        </div>
+        <p class="hint">ของขวัญราคาไม่เกิน 100 บาท ถ้าแลกอย่าลืมเตรียมมาด้วย</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">ฝากบอกผู้จัด (ไม่บังคับ)</label>
+        <textarea id="note" name="note" maxlength="500"></textarea>
+      </div>
+
+      <div class="deposit">
+        <h3>โอนค่าเข้าร่วม</h3>
+        <div class="deposit-grid">
+          <img class="qr" id="qr" alt="QR สำหรับโอนค่าเข้าร่วม" width="160" height="160" hidden>
+          <div class="qr qr-empty" id="qr-empty">QR รับเงิน<br>มาเร็ว ๆ นี้</div>
+          <div>
+            <div class="amount script" id="amount"></div>
+            <p class="bank" id="bank"></p>
+            <p class="hint">ค่าปิดร้าน 170 + ค่าอุปกรณ์จัดกิจกรรม 30 บาท</p>
+          </div>
+        </div>
+        <div class="field" style="margin:1.25rem 0 0">
+          <label for="slip">แนบสลิป</label>
+          <input type="file" id="slip" name="slip" accept="image/*">
+          <p class="hint">ต้องแนบสลิปถึงจะนับว่าลงทะเบียนแล้ว รูปภาพไม่เกิน 5 MB</p>
+        </div>
+      </div>
 
       <p class="error" id="error" role="alert" hidden></p>
-      <button class="btn btn-full" id="submit">ส่งคำตอบ</button>
+      <button class="btn btn-full" id="submit">ส่งลงทะเบียน</button>
     </form>
 
+    <div class="done" id="closed" hidden>
+      <h2>ปิดลงทะเบียนแล้ว</h2>
+      <p class="sub">ถ้ายังอยากมา ทักผู้จัดโดยตรงได้เลย</p>
+    </div>
+
     <div class="done" id="done" hidden tabindex="-1">
-      <p class="script" aria-hidden="true">thank you</p>
-      <h2>ได้รับคำตอบแล้ว</h2>
+      <p class="script" aria-hidden="true">see you</p>
+      <h2>ส่งลงทะเบียนแล้ว</h2>
       <p class="sub" id="done-msg"></p>
       <a class="btn" id="gcal2" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>
     </div>
@@ -363,13 +386,64 @@
 
   <section aria-labelledby="detail-h">
     <h2 id="detail-h">รายละเอียดงาน</h2>
-    <p class="sub">สิ่งที่ลงตัวแล้ว กับสิ่งที่รอผลแบบสำรวจ</p>
+    <p class="sub">อ่านก่อนมา จะได้ไม่พลาดอะไร</p>
     <dl class="info">
-      <div><dt>วันและเวลา</dt><dd>อาทิตย์ 3 มกราคม 2570 ตั้งแต่ 19:00 น. เป็นต้นไป</dd></div>
-      <div><dt>สถานที่และรูปแบบ</dt><dd>รอสรุปจ้า</dd></div>
-      <div><dt>ค่าใช้จ่าย</dt><dd>ขอสรุปแปปงับอ้วง</dd></div>
-      <div><dt>ใครมาได้บ้าง</dt><dd>พา +1 มาได้ 1 คน จ่ายเท่ากัน ยินดีต้อนรับรุ่น YNS21–23 และ YNS Affiliate</dd></div>
+      <div><dt>วันและเวลา</dt><dd>อาทิตย์ 3 มกราคม 2570 เวลา 19:00–00:00 น.</dd></div>
+      <div><dt>สถานที่</dt><dd>Arai Arai Cafe &amp; Community · <a id="map2" target="_blank" rel="noopener">เปิดใน Google Maps</a></dd></div>
+      <div><dt>ค่าเข้าร่วม</dt><dd>200 บาทต่อคน เป็นค่าปิดร้าน 170 บาท และค่าอุปกรณ์จัดกิจกรรม 30 บาท ไม่รวมอาหารและเครื่องดื่ม</dd></div>
+      <div><dt>อาหารและเครื่องดื่ม</dt><dd><strong>กินข้าวมาก่อนนะ ที่ร้านไม่มีอาหารขาย มีขายแค่เครื่องดื่ม ทั้งแบบมีและไม่มีแอลกอฮอล์</strong><br><a href="#menu">ดูเมนูเครื่องดื่มได้ด้านล่าง</a></dd></div>
+      <div><dt>แลกของขวัญ</dt><dd>ใครอยากเล่น เตรียมของขวัญมา 1 ชิ้น ราคาไม่เกิน 100 บาท</dd></div>
+      <div><dt>ใครมาได้บ้าง</dt><dd>YNS21–23 และ YNS Affiliate พา +1 มาได้ 1 คน จ่ายเท่ากัน และกรอกฟอร์มแยกอีกรอบ</dd></div>
+      <div><dt>ปิดรับลงทะเบียน</dt><dd>ศุกร์ 1 มกราคม 2570 เวลา 21:00 น.</dd></div>
     </dl>
+  </section>
+
+  <section id="menu" class="menu" aria-labelledby="menu-h">
+    <details id="menu-box">
+    <summary><h2 id="menu-h">เมนูเครื่องดื่ม</h2></summary>
+    <p class="sub">ราคาเป็นบาท สั่งและจ่ายเองที่ร้าน</p>
+    <h3>Coffee</h3>
+    <p class="hint">กาแฟเบลนด์ของร้าน คั่วกลาง จากไร่ที่แม่กำปอง เชียงใหม่</p>
+    <dl>
+      <div><dt>Espresso</dt><dd>100</dd></div>
+      <div><dt>Americano</dt><dd>100</dd></div>
+      <div><dt>Caffe Latte</dt><dd>100</dd></div>
+      <div><dt>Cappuccino</dt><dd>100</dd></div>
+      <div><dt>Mocha</dt><dd>100</dd></div>
+      <div><dt>Honey Espresso</dt><dd>140</dd></div>
+      <div><dt>Tonic Espresso</dt><dd>140</dd></div>
+      <div><dt>Corretto</dt><dd>200</dd></div>
+    </dl>
+    <h3>Matcha</h3>
+    <p class="hint">มัทฉะออร์แกนิกจากอุจิ เบลนด์ Saemidori กับ Okumidori</p>
+    <dl>
+      <div><dt>Matcha Latte</dt><dd>100</dd></div>
+      <div><dt>Clear Matcha</dt><dd>100</dd></div>
+      <div><dt>Koi Matcha</dt><dd>100</dd></div>
+    </dl>
+    <h3>Cocoa</h3>
+    <p class="hint">โกโก้ออร์แกนิกจากหมู่บ้านปะโอ เชียงราย</p>
+    <dl>
+      <div><dt>Cocoa Latte</dt><dd>100</dd></div>
+    </dl>
+    <h3>Honey</h3>
+    <p class="hint">น้ำผึ้งจากหลายภูมิภาคในไทย ถามบาร์เทนเดอร์เพิ่มได้</p>
+    <dl>
+      <div><dt>Pure Honey</dt><dd>100</dd></div>
+      <div><dt>Honey Lemon</dt><dd>100</dd></div>
+      <div><dt>Black (Aged) Honey<small>มีจำนวนจำกัด</small></dt><dd>200</dd></div>
+    </dl>
+    <h3>Tea</h3>
+    <p class="hint">ชาจากหลายวัฒนธรรม ถามบาร์เทนเดอร์เพิ่มได้</p>
+    <dl>
+      <div><dt>Assam</dt><dd>100</dd></div>
+      <div><dt>Blue Lotus</dt><dd>100</dd></div>
+      <div><dt>Mayan White Lotus</dt><dd>200</dd></div>
+      <div><dt>Chinese Rose</dt><dd>200</dd></div>
+      <div><dt>Egypt Blue Lotus<small>มีจำนวนจำกัด</small></dt><dd>250</dd></div>
+    </dl>
+    <p class="hint menu-note">เปลี่ยนเป็นนมโอ๊ตหรือเพิ่มช็อต +40 บาท ทุกเมนูเลือกร้อนหรือเย็นได้</p>
+    </details>
   </section>
 </main>
 
@@ -382,9 +456,13 @@ const CONFIG = {
   title: "Reunion OYNS",
   start: "2027-01-03T19:00",          // เวลาไทย
   end:   "2027-01-04T00:00",
-  place: "รอสรุปจากแบบสำรวจ",
-  calendarNote: "สถานที่และรูปแบบงานจะประกาศหลังปิดแบบสำรวจ",
-  closeDate: "2026-12-25",            // วันปิดรับแบบสำรวจ (โชว์บนตั๋ว)
+  place: "Arai Arai Cafe & Community",
+  mapUrl: "https://www.google.com/maps/place/Arai+Arai+Cafe+%26+Community/@13.7410091,100.5142182,17z/data=!4m6!3m5!1s0x30e2992137ee50b9:0x601f9b4ebe9ffd89!8m2!3d13.7410091!4d100.5142182!16s%2Fg%2F11mvz6s99t",
+  calendarNote: "กินข้าวมาก่อนนะ ที่ร้านไม่มีอาหารขาย มีแค่เครื่องดื่ม\nถ้าแลกของขวัญ เตรียมมา 1 ชิ้น ไม่เกิน 100 บาท",
+  ticket: 200,                        // ค่าเข้าร่วมต่อคน
+  closeAt: "2027-01-01T21:00:00+07:00", // ถึงเวลานี้ฟอร์มปิดเอง
+  qr: "",                             // TODO: ไฟล์ QR รับเงิน เช่น "assets/qr.png"
+  bank: "",                           // TODO: ชื่อบัญชี / ธนาคาร (โชว์ข้าง QR)
   scriptUrl: "https://script.google.com/macros/s/AKfycbxCVH0d9CWuJ9hpIeLXu4PLE8XRZ3bmCeQdcGuL4myHHrBmaaNUvX37zLFBWz7yztm18w/exec"                    // URL ของ Google Apps Script (ดู apps-script.gs)
 };
 // =====================================
@@ -402,13 +480,21 @@ const gcal = "https://calendar.google.com/calendar/render?" + new URLSearchParam
   details: CONFIG.calendarNote + "\n\nตอบรับ / รายละเอียด: " + location.href
 });
 
-document.title = CONFIG.title + " — แบบสำรวจ";
+document.title = CONFIG.title + " — ลงทะเบียน";
 $("f-date").textContent = start.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 $("f-time").textContent = `${t(start)} – ${t(end)} น.`;
 $("f-place").textContent = CONFIG.place;
-const close = new Date(CONFIG.closeDate + "T00:00");
-$("close-day").textContent = close.getDate();
-$("close-label").textContent = "ปิดรับคำตอบ " + close.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+$("price").textContent = CONFIG.ticket.toLocaleString("th-TH");
+$("amount").textContent = CONFIG.ticket.toLocaleString("th-TH") + " บาท";
+$("map").href = $("map2").href = CONFIG.mapUrl;
+$("bank").textContent = CONFIG.bank;
+if (CONFIG.qr) { $("qr").src = CONFIG.qr; $("qr").hidden = false; $("qr-empty").hidden = true; }
+const closeAt = new Date(CONFIG.closeAt);
+$("close-label").textContent = closeAt.toLocaleString("th-TH", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }) + " น.";
+const isClosed = () => Date.now() >= closeAt;
+const showClosed = () => { $("form").hidden = $("sub").hidden = true; $("closed").hidden = false; };
+if (isClosed()) showClosed();
+document.querySelector('a[href="#menu"]').addEventListener("click", () => { $("menu-box").open = true; });
 $("gcal").href = $("gcal2").href = gcal;
 
 // jellyfish drift toward the pointer, the nearer one (bigger --z) moves more
@@ -421,70 +507,79 @@ if (matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)").ma
 }
 
 const form = $("form");
-// disabled fieldset = hidden + skipped by validation, so "ไม่มา" needs no extra answers
 const reveal = (el, on) => { el.hidden = el.disabled = !on; };
 const sync = () => {
-  const g = form.going.value;
-  $("if-going").disabled = !(g === "มา" || g === "มาช้า");
-  reveal($("late"), g === "มาช้า");
-  reveal($("plus-who"), form.plus.value === "พา");
+  const guest = form.gen.value === "+1";
+  reveal($("host"), guest);
+  reveal($("plus-field"), !guest);            // a +1 can't bring another +1
+  reveal($("plus-who"), !guest && form.plus.value === "พา");
+  reveal($("late"), form.going.value === "มาช้า");
 };
 form.addEventListener("change", sync);
 window.addEventListener("pageshow", sync); // browser may restore answers on reload/back
+sync();
 
-const picked = n => [...form.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value).join(", ");
+const readSlip = file => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok({ name: file.name, type: file.type, data: r.result.split(",")[1] });
+  r.onerror = fail;
+  r.readAsDataURL(file);
+});
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  if (isClosed()) return showClosed();
   const err = $("error");
   err.hidden = true;
-  const showError = msg => { err.textContent = msg; err.hidden = false; };
+  const showError = (msg, el) => { err.textContent = msg; err.hidden = false; el?.focus(); };
 
-  if (!form.checkValidity()) {
-    const bad = form.querySelector("input:invalid"); // not bare :invalid — fieldsets match it too
-    const fs = bad.closest("fieldset.field");
-    showError("ยังไม่ได้ตอบ: " + (fs ? fs.querySelector("legend") : form.querySelector(`label[for=${bad.id}]`)).textContent);
-    bad.focus();
-    return;
+  for (const el of form.querySelectorAll("input[type=text][required]:not(:disabled)")) el.value = el.value.trim();
+  const bad = form.querySelector("input:invalid"); // not bare :invalid — fieldsets match it too
+  if (bad) {
+    const label = bad.type === "radio" ? bad.closest("fieldset").querySelector("legend").textContent
+      : bad.getAttribute("aria-label") || "ชื่อ";
+    return showError(`ยังไม่ได้ตอบ: ${label}`, bad);
   }
-  const going = form.going.value !== "ไม่มา";
+  const file = $("slip").files[0];
+  if (!file) return showError("ยังไม่ได้แนบสลิป", $("slip"));
+  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)
+    return showError("สลิปต้องเป็นรูปภาพ ขนาดไม่เกิน 5 MB", $("slip"));
 
   const btn = $("submit");
   btn.disabled = true;
   btn.textContent = "กำลังส่ง…";
-  const payload = {
-    name: $("name").value.trim(),   // not form.name: that's the form's own attribute
-    going: form.going.value,
-    late: form.going.value === "มาช้า" ? $("late").value.trim() : "",
-    format: going ? form.format.value : "",
-    drink: going ? form.drink.value : "",
-    food: going ? $("food").value.trim() : "",
-    plus: going ? form.plus.value : "",
-    plusWho: going && form.plus.value === "พา" ? $("plus-who").value.trim() : "",
-    activities: going ? [picked("act"), $("act-other").value.trim()].filter(Boolean).join(", ") : "",
-    help: going ? picked("help") : "",
-    budget: going ? form.budget.value : ""
-  };
-
+  const guest = form.gen.value === "+1", brings = !guest && form.plus.value === "พา";
   try {
+    const payload = {
+      form: "register",
+      name: $("name").value,          // not form.name: that's the form's own attribute
+      gen: form.gen.value,
+      host: guest ? $("host").value : "",
+      plus: guest ? "" : form.plus.value,
+      plusWho: brings ? $("plus-who").value : "",
+      going: form.going.value,
+      late: form.going.value === "มาช้า" ? $("late").value : "",
+      drink: form.drink.value,
+      gift: form.gift.value,
+      note: form.note.value.trim(),
+      slip: await readSlip(file)
+    };
     if (CONFIG.scriptUrl) {
-      // ponytail: no-cors = we can't read the reply; a network failure still throws
+      // no-cors = we can't read the reply; a network failure still throws
       await fetch(CONFIG.scriptUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
     } else {
-      console.warn("CONFIG.scriptUrl is empty — answer not saved", payload);
+      console.warn("CONFIG.scriptUrl is empty — answer not saved");
     }
   } catch {
     btn.disabled = false;
-    btn.textContent = "ส่งคำตอบ";
-    showError("ส่งไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง");
-    return;
+    btn.textContent = "ส่งลงทะเบียน";
+    return showError("ส่งไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง");
   }
 
-  form.hidden = true;
-  $("done-msg").textContent = going
-    ? "สรุปแล้วจะแจ้งอีกที ระหว่างนี้เพิ่มวันลงปฏิทินไว้ก่อนเลย"
-    : "เสียดายจัง ไว้เจอกันงานหน้านะ";
-  $("gcal2").hidden = !going;
+  form.hidden = $("sub").hidden = true;
+  $("done-msg").textContent = brings
+    ? `เจอกัน 3 ม.ค. นะ อย่าลืมกรอกอีกรอบให้ ${$("plus-who").value} ด้วย (รีเฟรชหน้านี้แล้วกรอกใหม่ได้เลย)`
+    : "เจอกัน 3 ม.ค. นะ กินข้าวมาก่อนด้วยล่ะ";
   $("done").hidden = false;
   $("done").focus();
 });
